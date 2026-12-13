@@ -133,11 +133,16 @@ class FunctionTool(BaseTool):
                 else:
                     # Handle missing arguments - use parameter default if available
                     if isinstance(param.default, FieldInfo):
-                        func_kwargs[param_name] = (
-                            param.default.default
-                            if param.default.default is not PydanticUndefined
-                            else None
-                        )
+                        if param.default.default_factory is not None:
+                            func_kwargs[param_name] = param.default.get_default(
+                                call_default_factory=True
+                            )
+                        else:
+                            func_kwargs[param_name] = (
+                                param.default.default
+                                if param.default.default is not PydanticUndefined
+                                else None
+                            )
                     elif param.default is not Parameter.empty:
                         func_kwargs[param_name] = param.default
                     else:
