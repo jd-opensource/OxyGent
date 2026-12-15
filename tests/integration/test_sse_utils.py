@@ -40,6 +40,15 @@ async def collect_events(resp, **kwargs) -> list[dict]:
     return events
 
 
+CRLF_EVENT = b"event: update\r\nid: 7\r\ndata: first\r\ndata: second\r\n\r\n"
+EXPECTED_CRLF_EVENT = {
+    "event": "update",
+    "data": "first\nsecond",
+    "id": "7",
+    "retry": None,
+}
+
+
 # ---------------------------------------------------------------------------
 # Tests: Basic parsing
 # ---------------------------------------------------------------------------
@@ -194,6 +203,102 @@ class TestChunking:
         chunk2 = b"\ndata: more\n\n"
         events = await collect_events(FakeResponse([chunk1, chunk2]))
         assert any("split" in evt["data"] for evt in events)
+        assert events == [
+            {"event": None, "data": "split\nmore", "id": None, "retry": None}
+        ]
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "split_at", range(1, len(CRLF_EVENT)), ids=lambda offset: f"byte-{offset}"
+    )
+    async def test_crlf_event_at_every_chunk_boundary(self, split_at):
+        chunks = [CRLF_EVENT[:split_at], CRLF_EVENT[split_at:]]
+        events = await collect_events(FakeResponse(chunks))
+        assert events == [EXPECTED_CRLF_EVENT]
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "chunks",
+        [
+            [bytes([byte]) for byte in CRLF_EVENT],
+            [
+                b"event: update\r",
+                b"",
+                b"\nid: 7\r\ndata: first\r\ndata: second\r\n\r\n",
+            ],
+        ],
+        ids=["single-byte-delivery", "empty-chunk-between-crlf"],
+    )
+    async def test_crlf_event_with_fragmented_delivery(self, chunks):
+        events = await collect_events(FakeResponse(chunks))
+        assert events == [EXPECTED_CRLF_EVENT]
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "chunks",
+        [
+            [b"data: first\r", b"data: second\r\r"],
+            [b"data: first\r", b"data: second\r", b"\r"],
+        ],
+        ids=["bare-cr-before-data", "split-bare-cr-delimiter"],
+    )
+    async def test_bare_cr_preserves_multiline_event(self, chunks):
+        events = await collect_events(FakeResponse(chunks))
+        assert events == [
+            {"event": None, "data": "first\nsecond", "id": None, "retry": None}
+        ]
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "chunks",
+        [
+            [b"data: first\r", b"\rdata: second\r\r"],
+            [b"data: first\r", b"\r", b"data: second\r", b"\r"],
+            [b"data: first\r\r", b"\ndata: second\r\n\r\n"],
+        ],
+        ids=["crcr-between-events", "split-crcr-delimiters", "split-final-crlf"],
+    )
+    async def test_cr_delimiters_preserve_adjacent_events(self, chunks):
+        events = await collect_events(FakeResponse(chunks))
+        assert events == [
+            {"event": None, "data": "first", "id": None, "retry": None},
+            {"event": None, "data": "second", "id": None, "retry": None},
+        ]
+
+    @pytest.mark.asyncio
+    async def test_mixed_line_endings_preserve_event(self):
+        chunks = [
+            b"event: update\r",
+            b"id: 7\n",
+            b"data: first\r\n",
+            b"data: second\r",
+            b"\r",
+        ]
+        events = await collect_events(FakeResponse(chunks))
+        assert events == [EXPECTED_CRLF_EVENT]
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("allow_partial_final_event", [True, False])
+    async def test_split_crlf_with_final_cr(self, allow_partial_final_event):
+        chunks = [b"event: update\r", b"\nid: 7\r\ndata: first\r\ndata: second\r"]
+        events = await collect_events(
+            FakeResponse(chunks), allow_partial_final_event=allow_partial_final_event
+        )
+        assert events == ([EXPECTED_CRLF_EVENT] if allow_partial_final_event else [])
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("limits", "message"),
+        [
+            ({"max_buffer_bytes": 7}, "buffer too large"),
+            ({"max_event_bytes": 6}, "event too large"),
+            ({"max_data_bytes": 0}, "event data too large"),
+        ],
+        ids=["buffer", "event", "data"],
+    )
+    async def test_split_crlf_preserves_size_limits(self, limits, message):
+        with pytest.raises(ValueError, match=message):
+            await collect_events(FakeResponse([b"data: x\r", b"\n\r\n"]), **limits)
 
 
 # ---------------------------------------------------------------------------
