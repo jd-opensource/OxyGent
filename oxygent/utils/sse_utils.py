@@ -14,8 +14,7 @@ async def iter_sse_events(
     max_data_bytes: int = 512 * 1024,  # 512 KiB of accumulated "data:" per event
     allow_partial_final_event: bool = True,  # flush remaining bytes on EOF
 ) -> AsyncIterator[dict[str, Any]]:
-    """
-    Parse an HTTP response body as a Server-Sent Events (SSE) stream.
+    """Parse an HTTP response body as a Server-Sent Events (SSE) stream.
 
     Yields dicts:
         {
@@ -105,18 +104,16 @@ async def iter_sse_events(
         }
 
     buf = bytearray()
+    previous_chunk_ended_with_cr = False
 
     async for chunk in resp.content.iter_chunked(chunk_size):
         if not chunk:
             continue
 
         # Normalize newlines to LF ("\n") safely across chunk boundaries.
-        if buf and buf[-1] == 0x0D:  # '\r'
-            if chunk[:1] == b"\n":
-                buf[-1] = 0x0A  # '\n'
-                chunk = chunk[1:]
-            else:
-                buf[-1] = 0x0A  # '\n'
+        if previous_chunk_ended_with_cr and chunk[:1] == b"\n":
+            chunk = chunk[1:]
+        previous_chunk_ended_with_cr = chunk.endswith(b"\r")
 
         # Normalize inside this chunk.
         chunk = chunk.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
