@@ -1,0 +1,5 @@
+# Test-only dependencies (production deps live in requirements.txt).
+# Install with:  pip install -r requirements-dev.txt
+pytest>=8.0
+pytest-asyncio>=0.23
+httpx>=0.25            # required by FastAPI's TestClient + the e2e smoke

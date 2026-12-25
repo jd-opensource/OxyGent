@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OxySourcing - Compare &amp; Promote</title>
+    <link rel="stylesheet" href="/css/style.css?v=59">
+    <script src="/js/jquery.min.js"></script>
+</head>
+<body class="allow-scroll">
+<script>
+// Apply sidebar collapsed state synchronously before first paint to
+// prevent the expand→collapse transition flash on every page load.
+try { if (localStorage.getItem('oxysourcing_sidebar_collapsed') === '1') document.body.setAttribute('data-sidebar', 'collapsed'); }
+catch(e) {}
+</script>
+    <aside class="app-sidebar" id="app-sidebar">
+        <div class="app-sidebar-head">
+            <a href="/" class="app-sidebar-logo">OxySourcing</a>
+            <button type="button" class="app-sidebar-collapse" id="app-sidebar-collapse" title="Collapse sidebar" data-i18n-title="nav.collapse" aria-label="Collapse sidebar" data-i18n-aria-label="nav.collapse"><span class="app-sidebar-collapse-icon">«</span></button>
+        </div>
+        <nav class="app-sidebar-nav">
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_main">Workflow</div>
+                <a href="/" data-page="/" ><span class="app-sidebar-icon">📈</span><span class="app-sidebar-label" data-i18n="nav.insights">Insights</span></a>
+                <a href="/resources.html" data-page="/resources.html" ><span class="app-sidebar-icon">📦</span><span class="app-sidebar-label" data-i18n="nav.resources">Resources</span></a>
+                <a href="/recall.html" data-page="/recall.html" ><span class="app-sidebar-icon">🔍</span><span class="app-sidebar-label" data-i18n="nav.recall">Recall</span></a>
+                <a href="/eval.html" data-page="/eval.html" ><span class="app-sidebar-icon">📊</span><span class="app-sidebar-label" data-i18n="nav.eval">Eval</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_admin">Admin</div>
+                <a href="/pools.html" data-page="/pools.html" ><span class="app-sidebar-icon">🗂</span><span class="app-sidebar-label" data-i18n="nav.pools">Pools</span></a>
+                <a href="/promote.html" data-page="/promote.html" ><span class="app-sidebar-icon">🚀</span><span class="app-sidebar-label" data-i18n="nav.promote">Promote</span></a>
+                <a href="/approvals.html" data-page="/approvals.html" ><span class="app-sidebar-icon">✅</span><span class="app-sidebar-label" data-i18n="nav.approvals">Approvals</span></a>
+                <a href="/storage.html" data-page="/storage.html" ><span class="app-sidebar-icon">💾</span><span class="app-sidebar-label" data-i18n="nav.storage">Storage</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_quality">Data quality</div>
+                <a href="/scan.html" data-page="/scan.html" ><span class="app-sidebar-icon">🩺</span><span class="app-sidebar-label" data-i18n="nav.scan">Scan</span></a>
+                <a href="/mine.html" data-page="/mine.html" ><span class="app-sidebar-icon">⛏</span><span class="app-sidebar-label" data-i18n="nav.mine">Mine</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_ops">Ops</div>
+                <a href="/prompts.html" data-page="/prompts.html" ><span class="app-sidebar-icon">💬</span><span class="app-sidebar-label" data-i18n="nav.prompts">Prompts</span></a>
+                <a href="/usage.html" data-page="/usage.html" ><span class="app-sidebar-icon">📉</span><span class="app-sidebar-label" data-i18n="nav.usage">Usage</span></a>
+                <a href="/audit.html" data-page="/audit.html" ><span class="app-sidebar-icon">📜</span><span class="app-sidebar-label" data-i18n="nav.audit">Audit</span></a>
+            </div>
+            <div class="app-sidebar-nav-divider"></div>
+            <a href="/help.html" data-page="/help.html" ><span class="app-sidebar-icon">❓</span><span class="app-sidebar-label" data-i18n="nav.help">Help</span></a>
+        </nav>
+        <div class="app-sidebar-pool">
+            <select id="pool-selector" class="pool-selector"></select>
+        </div>
+        <div class="app-sidebar-account">
+            <!-- user chip injected by injectUserChip() (common.js) -->
+            <!-- lang switch injected by injectSwitcher() (i18n.js) -->
+        </div>
+    </aside>
+    <button type="button" class="app-mobile-hamburger" id="app-mobile-hamburger" aria-label="Open menu" data-i18n-aria-label="nav.menu_open"><span></span><span></span><span></span></button>
+
+    <div class="page">
+        <div class="page-header">
+            <h2 data-i18n="page.promote.title">Compare &amp; Promote</h2>
+        </div>
+
+        <p class="promote-page-subtitle" data-i18n="promote.subtitle">Diff two pools resource-by-resource, pick what to copy, and promote in one shot. Typical use: promote staging → prod after Eval signs off. Resources are matched by id; identical ids in both pools are diffed field-by-field.</p>
+
+        <div class="promote-pickers">
+            <div class="promote-picker">
+                <label class="promote-picker-label" data-i18n="promote.pool_a">Source pool (A)</label>
+                <select id="promote-pool-a"></select>
+                <span class="form-kq-hint" data-i18n="promote.pool_a_hint">Usually staging — the pool you want to copy <em>from</em>.</span>
+            </div>
+            <div class="promote-arrow">→</div>
+            <div class="promote-picker">
+                <label class="promote-picker-label" data-i18n="promote.pool_b">Target pool (B)</label>
+                <select id="promote-pool-b"></select>
+                <span class="form-kq-hint" data-i18n="promote.pool_b_hint">Usually prod — the pool that will receive the changes.</span>
+            </div>
+            <button class="btn btn-primary" id="promote-diff" data-i18n="promote.run_diff">Compute diff</button>
+        </div>
+
+        <div class="promote-status" id="promote-status"></div>
+
+        <div class="promote-results" id="promote-results" style="display:none;">
+            <div class="promote-summary" id="promote-summary"></div>
+
+            <div class="promote-toolbar">
+                <button class="btn btn-sm" id="promote-select-all-create" data-i18n="promote.select_all_create">Select all "create"</button>
+                <button class="btn btn-sm" id="promote-select-all-update" data-i18n="promote.select_all_update">Select all "update"</button>
+                <button class="btn btn-sm" id="promote-select-none" data-i18n="promote.select_none">Clear selection</button>
+                <span class="opt-panel-spacer"></span>
+                <span class="promote-counter" id="promote-counter"></span>
+                <button class="btn btn-ai" id="promote-go" disabled><span data-i18n="promote.run">✨ Promote selected</span></button>
+            </div>
+
+            <div class="promote-section" id="promote-section-changed" style="display:none;">
+                <div class="promote-section-title">
+                    <span class="promote-section-icon">✎</span>
+                    <span data-i18n="promote.section_changed">Changed</span>
+                    <span class="promote-section-count" id="changed-count"></span>
+                    <span class="form-kq-hint" data-i18n="promote.section_changed_hint">Resources that exist in both pools but differ in at least one field.</span>
+                </div>
+                <div class="promote-list" id="promote-list-changed"></div>
+            </div>
+
+            <div class="promote-section" id="promote-section-only-a" style="display:none;">
+                <div class="promote-section-title">
+                    <span class="promote-section-icon" style="color:#66bb6a;">＋</span>
+                    <span data-i18n="promote.section_only_a">Only in source</span>
+                    <span class="promote-section-count" id="only-a-count"></span>
+                    <span class="form-kq-hint" data-i18n="promote.section_only_a_hint">Promoting these creates new resources in the target.</span>
+                </div>
+                <div class="promote-list" id="promote-list-only-a"></div>
+            </div>
+
+            <div class="promote-section" id="promote-section-only-b" style="display:none;">
+                <div class="promote-section-title">
+                    <span class="promote-section-icon" style="color:#ef5350;">✕</span>
+                    <span data-i18n="promote.section_only_b">Only in target</span>
+                    <span class="promote-section-count" id="only-b-count"></span>
+                    <span class="form-kq-hint" data-i18n="promote.section_only_b_hint">Resources present in the target but not the source. Selecting these <em>deletes</em> them from the target.</span>
+                </div>
+                <div class="promote-list" id="promote-list-only-b"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/common.js?v=33"></script>
+    <script src="/js/promote.js?v=1"></script>
+    <script src="/js/i18n.js?v=35"></script>
+</body>
+</html>

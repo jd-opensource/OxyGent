@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OxySourcing - Insights</title>
+    <link rel="stylesheet" href="/css/style.css?v=59">
+    <script src="/js/echarts.min.js"></script>
+    <script src="/js/jquery.min.js"></script>
+</head>
+<body>
+<script>
+// Apply sidebar collapsed state synchronously before first paint to
+// prevent the expand→collapse transition flash on every page load.
+try { if (localStorage.getItem('oxysourcing_sidebar_collapsed') === '1') document.body.setAttribute('data-sidebar', 'collapsed'); }
+catch(e) {}
+</script>
+    <aside class="app-sidebar" id="app-sidebar">
+        <div class="app-sidebar-head">
+            <a href="/" class="app-sidebar-logo">OxySourcing</a>
+            <button type="button" class="app-sidebar-collapse" id="app-sidebar-collapse" title="Collapse sidebar" data-i18n-title="nav.collapse" aria-label="Collapse sidebar" data-i18n-aria-label="nav.collapse"><span class="app-sidebar-collapse-icon">«</span></button>
+        </div>
+        <nav class="app-sidebar-nav">
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_main">Workflow</div>
+                <a href="/" data-page="/" ><span class="app-sidebar-icon">📈</span><span class="app-sidebar-label" data-i18n="nav.insights">Insights</span></a>
+                <a href="/resources.html" data-page="/resources.html" ><span class="app-sidebar-icon">📦</span><span class="app-sidebar-label" data-i18n="nav.resources">Resources</span></a>
+                <a href="/recall.html" data-page="/recall.html" ><span class="app-sidebar-icon">🔍</span><span class="app-sidebar-label" data-i18n="nav.recall">Recall</span></a>
+                <a href="/eval.html" data-page="/eval.html" ><span class="app-sidebar-icon">📊</span><span class="app-sidebar-label" data-i18n="nav.eval">Eval</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_admin">Admin</div>
+                <a href="/pools.html" data-page="/pools.html" ><span class="app-sidebar-icon">🗂</span><span class="app-sidebar-label" data-i18n="nav.pools">Pools</span></a>
+                <a href="/promote.html" data-page="/promote.html" ><span class="app-sidebar-icon">🚀</span><span class="app-sidebar-label" data-i18n="nav.promote">Promote</span></a>
+                <a href="/approvals.html" data-page="/approvals.html" ><span class="app-sidebar-icon">✅</span><span class="app-sidebar-label" data-i18n="nav.approvals">Approvals</span></a>
+                <a href="/storage.html" data-page="/storage.html" ><span class="app-sidebar-icon">💾</span><span class="app-sidebar-label" data-i18n="nav.storage">Storage</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_quality">Data quality</div>
+                <a href="/scan.html" data-page="/scan.html" ><span class="app-sidebar-icon">🩺</span><span class="app-sidebar-label" data-i18n="nav.scan">Scan</span></a>
+                <a href="/mine.html" data-page="/mine.html" ><span class="app-sidebar-icon">⛏</span><span class="app-sidebar-label" data-i18n="nav.mine">Mine</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_ops">Ops</div>
+                <a href="/prompts.html" data-page="/prompts.html" ><span class="app-sidebar-icon">💬</span><span class="app-sidebar-label" data-i18n="nav.prompts">Prompts</span></a>
+                <a href="/usage.html" data-page="/usage.html" ><span class="app-sidebar-icon">📉</span><span class="app-sidebar-label" data-i18n="nav.usage">Usage</span></a>
+                <a href="/audit.html" data-page="/audit.html" ><span class="app-sidebar-icon">📜</span><span class="app-sidebar-label" data-i18n="nav.audit">Audit</span></a>
+            </div>
+            <div class="app-sidebar-nav-divider"></div>
+            <a href="/help.html" data-page="/help.html" ><span class="app-sidebar-icon">❓</span><span class="app-sidebar-label" data-i18n="nav.help">Help</span></a>
+        </nav>
+        <div class="app-sidebar-pool">
+            <select id="pool-selector" class="pool-selector"></select>
+        </div>
+        <div class="app-sidebar-account">
+            <!-- user chip injected by injectUserChip() (common.js) -->
+            <!-- lang switch injected by injectSwitcher() (i18n.js) -->
+        </div>
+    </aside>
+    <button type="button" class="app-mobile-hamburger" id="app-mobile-hamburger" aria-label="Open menu" data-i18n-aria-label="nav.menu_open"><span></span><span></span><span></span></button>
+
+    <div class="viz-page">
+        <!-- Left: Resource selector -->
+        <div class="viz-sidebar">
+            <div class="viz-sidebar-header">
+                <span class="viz-sidebar-title" data-i18n="insights.resources_panel">Resources</span>
+                <span class="viz-selected-count" id="selected-count">0 <span data-i18n="insights.selected_count_suffix">selected</span></span>
+            </div>
+            <input type="text" id="resource-search" placeholder="Search resources..." data-i18n-placeholder="insights.search_resources_placeholder">
+            <div class="viz-sidebar-actions">
+                <button class="btn btn-sm" id="btn-select-all" data-i18n="btn.select_all">Select All</button>
+                <button class="btn btn-sm" id="btn-deselect-all" data-i18n="btn.clear">Clear</button>
+            </div>
+            <div class="viz-resource-list" id="viz-resource-list"></div>
+        </div>
+
+        <!-- Right: Tabs (Vector Map / Production) -->
+        <div class="viz-main">
+            <div class="insights-tabs">
+                <button class="insights-tab active" data-tab="map" data-i18n="insights.tab_map">Vector Map</button>
+                <button class="insights-tab" data-tab="production" data-i18n="insights.tab_production">Production</button>
+                <button class="insights-tab" data-tab="gaps" data-i18n="insights.tab_gaps">Coverage Gaps</button>
+            </div>
+
+            <div class="insights-pane insights-pane-map" data-pane="map">
+                <div class="viz-toolbar">
+                    <div class="viz-controls">
+                        <div class="viz-control-group" title="Choose which kinds of vectors are drawn">
+                            <span class="viz-group-label" data-i18n="insights.show">Show:</span>
+                            <div class="viz-type-filter">
+                                <label title="Production-active phrases used at recall time"><input type="checkbox" id="chk-descriptors" checked> <span data-i18n="insights.viz_descriptors">Descriptors</span></label>
+                                <label title="Held-out phrases used by the Eval page"><input type="checkbox" id="chk-test-queries"> <span data-i18n="insights.viz_test_queries">Test Queries</span></label>
+                            </div>
+                            <label class="viz-compare-toggle" title="Color points by type (Descriptor vs Test Query) instead of by selected resource — useful for spotting drift between the two sets"><input type="checkbox" id="chk-compare-mode"> <span data-i18n="insights.viz_compare">Compare</span></label>
+                        </div>
+
+                        <div class="viz-control-divider"></div>
+
+                        <div class="viz-control-group" title="Project a query into the same 2D space and see its nearest neighbors">
+                            <span class="viz-group-label" data-i18n="insights.probe_query">Probe query:</span>
+                            <div class="query-input-wrap">
+                                <input type="text" id="viz-query" placeholder="e.g. book a flight from SFO" data-i18n-placeholder="insights.probe_query_placeholder">
+                                <button class="query-clear" id="btn-clear-query" style="display:none;" title="Clear query">&times;</button>
+                            </div>
+                            <div class="topk-control" title="How many nearest neighbors to highlight">
+                                <label>Top-K: <span id="topk-value">5</span></label>
+                                <input type="range" id="topk-slider" min="1" max="20" value="5">
+                            </div>
+                            <button id="btn-project" class="btn btn-sm btn-primary" title="Recompute the 2D projection of all vectors (also projects the probe query if provided)" data-i18n="insights.render">Render</button>
+                            <span class="viz-loading" id="viz-loading" style="display:none;" data-i18n="generic.computing">Computing...</span>
+                        </div>
+                    </div>
+                </div>
+                <div id="viz-chart"></div>
+                <div id="getting-started" class="getting-started" style="display:none;">
+                    <div class="gs-card">
+                        <div class="gs-header">
+                            <h2 data-i18n="insights.welcome">Welcome to OxySourcing 👋</h2>
+                            <p class="gs-subtitle" data-i18n="insights.welcome_sub">A platform that helps your Agent route queries to the right Tool / Skill / Sub-Agent. Three steps to see it working:</p>
+                        </div>
+                        <div class="gs-steps">
+                            <div class="gs-step" id="gs-step-1">
+                                <div class="gs-step-num">1</div>
+                                <div class="gs-step-body">
+                                    <div class="gs-step-title" data-i18n="insights.step1_title">Create or pick a pool</div>
+                                    <div class="gs-step-hint">A pool is a namespace for your resources. <a href="/pools.html">Open Pools →</a></div>
+                                </div>
+                                <div class="gs-step-status" id="gs-step-1-status"></div>
+                            </div>
+                            <div class="gs-step" id="gs-step-2">
+                                <div class="gs-step-num">2</div>
+                                <div class="gs-step-body">
+                                    <div class="gs-step-title" data-i18n="insights.step2_title">Add resources</div>
+                                    <div class="gs-step-hint" data-i18n="insights.step2_hint">Each Tool / Skill / Sub-Agent your Agent can call becomes a resource.</div>
+                                    <div class="gs-step-actions">
+                                        <button class="btn btn-sm btn-primary" id="gs-import-sample" data-i18n="insights.import_sample">Import 8 sample tools</button>
+                                        <a href="/resources.html" class="btn btn-sm" data-i18n="insights.add_manually">Add manually</a>
+                                    </div>
+                                </div>
+                                <div class="gs-step-status" id="gs-step-2-status"></div>
+                            </div>
+                            <div class="gs-step" id="gs-step-3">
+                                <div class="gs-step-num">3</div>
+                                <div class="gs-step-body">
+                                    <div class="gs-step-title" data-i18n="insights.step3_title">Try a recall</div>
+                                    <div class="gs-step-hint" data-i18n="insights.step3_hint">Send a sample query and see which resource your Agent would route to.</div>
+                                    <div class="gs-step-actions">
+                                        <a href="/recall.html?q=I%20need%20to%20fly%20from%20SFO%20to%20JFK%20next%20Friday" class="btn btn-sm btn-primary" data-i18n="insights.open_recall">Open Recall →</a>
+                                    </div>
+                                </div>
+                                <div class="gs-step-status" id="gs-step-3-status"></div>
+                            </div>
+                        </div>
+                        <div class="gs-footer">
+                            <a href="/help.html" data-i18n="nav.help">Read the docs →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="insights-pane insights-pane-production" data-pane="production" style="display:none;">
+                <div class="prod-toolbar">
+                    <div class="viz-control-group" title="Time window for stats">
+                        <span class="viz-group-label" data-i18n="insights.window">Window:</span>
+                        <select id="prod-window">
+                            <option value="1" data-i18n="insights.last_1h">Last 1h</option>
+                            <option value="6" data-i18n="insights.last_6h">Last 6h</option>
+                            <option value="24" data-i18n="insights.last_24h">Last 24h</option>
+                            <option value="168" data-i18n="insights.last_7d">Last 7d</option>
+                        </select>
+                    </div>
+                    <div class="viz-control-divider"></div>
+                    <div class="viz-control-group" title="Filter all metrics + the low-confidence queue to a single recall endpoint">
+                        <span class="viz-group-label" data-i18n="insights.endpoint">Endpoint:</span>
+                        <select id="prod-endpoint">
+                            <option value="" data-i18n="insights.endpoint_all">All endpoints</option>
+                        </select>
+                    </div>
+                    <div class="viz-control-divider"></div>
+                    <div class="viz-control-group" title="Queries with top score below this threshold are flagged as low-confidence">
+                        <span class="viz-group-label" data-i18n="insights.lowconf_threshold">Low-conf threshold:</span>
+                        <input type="range" id="prod-threshold" min="0.1" max="0.9" step="0.05" value="0.5">
+                        <span id="prod-threshold-value">0.50</span>
+                    </div>
+                    <button id="prod-refresh" class="btn btn-sm" data-i18n="insights.refresh">↻ Refresh</button>
+                    <span class="viz-loading" id="prod-loading" style="display:none;" data-i18n="generic.loading">Loading...</span>
+                </div>
+
+                <div id="prod-by-endpoint" class="prod-by-endpoint" style="display:none;">
+                    <div class="prod-by-endpoint-title" data-i18n="insights.by_endpoint_title">By endpoint</div>
+                    <div id="prod-by-endpoint-bar"></div>
+                </div>
+
+                <div class="prod-grid">
+                    <div class="prod-metric">
+                        <div class="prod-metric-label" data-i18n="insights.total_queries">Total queries</div>
+                        <div class="prod-metric-value" id="prod-m-total">—</div>
+                    </div>
+                    <div class="prod-metric">
+                        <div class="prod-metric-label" data-i18n="insights.avg_qps">Avg QPS</div>
+                        <div class="prod-metric-value" id="prod-m-qps">—</div>
+                    </div>
+                    <div class="prod-metric">
+                        <div class="prod-metric-label" data-i18n="insights.latency_p50">Latency p50</div>
+                        <div class="prod-metric-value" id="prod-m-p50">—</div>
+                    </div>
+                    <div class="prod-metric">
+                        <div class="prod-metric-label" data-i18n="insights.latency_p95">Latency p95</div>
+                        <div class="prod-metric-value" id="prod-m-p95">—</div>
+                    </div>
+                    <div class="prod-metric">
+                        <div class="prod-metric-label" data-i18n="insights.latency_p99">Latency p99</div>
+                        <div class="prod-metric-value" id="prod-m-p99">—</div>
+                    </div>
+                    <div class="prod-metric prod-metric-warning">
+                        <div class="prod-metric-label" data-i18n="insights.lowconf">Low-confidence</div>
+                        <div class="prod-metric-value" id="prod-m-lowconf">—</div>
+                    </div>
+                </div>
+
+                <div class="prod-charts">
+                    <div class="prod-chart-block">
+                        <div class="prod-chart-title" data-i18n="insights.recall_volume">Recall volume over time</div>
+                        <div id="prod-chart-volume" class="prod-chart"></div>
+                    </div>
+                    <div class="prod-chart-block">
+                        <div class="prod-chart-title" data-i18n="insights.top_score_dist">Top-score distribution (higher = more confident)</div>
+                        <div id="prod-chart-scores" class="prod-chart"></div>
+                    </div>
+                </div>
+
+                <div class="prod-lowconf">
+                    <div class="prod-lowconf-header">
+                        <div class="prod-lowconf-title" data-i18n="insights.lowconf_queue">Low-confidence query queue</div>
+                        <div class="prod-lowconf-hint" data-i18n="insights.lowconf_queue_hint">Queries with top score below the threshold — usually unhandled needs or weak descriptors.</div>
+                        <div class="prod-lowconf-toggle">
+                            <button class="btn btn-sm" id="prod-lowconf-mode-flat" data-mode="flat" data-i18n="insights.lowconf_view_flat">Flat list</button>
+                            <button class="btn btn-sm btn-ai active" id="prod-lowconf-mode-clustered" data-mode="clustered" data-i18n="insights.lowconf_view_clustered">✨ Clustered</button>
+                        </div>
+                    </div>
+                    <div class="prod-lowconf-list" id="prod-lowconf-list"></div>
+                </div>
+            </div>
+
+            <div class="insights-pane insights-pane-gaps" data-pane="gaps" style="display:none;">
+                <div class="gaps-toolbar">
+                    <div class="viz-control-group" title="How many days of production traffic to scan">
+                        <span class="viz-group-label" data-i18n="insights.gaps_window">Window:</span>
+                        <select id="gaps-window">
+                            <option value="1" data-i18n="insights.last_1d">Last 1 day</option>
+                            <option value="7" selected data-i18n="insights.last_7d">Last 7 days</option>
+                            <option value="30" data-i18n="insights.last_30d">Last 30 days</option>
+                        </select>
+                    </div>
+                    <button id="gaps-refresh" class="btn btn-sm" title="Recompute (cached for 5 minutes)" data-i18n="insights.gaps_refresh">↻ Refresh</button>
+                    <span class="gaps-meta" id="gaps-meta"></span>
+                    <span class="viz-loading" id="gaps-loading" style="display:none;" data-i18n="generic.computing">Computing...</span>
+                </div>
+                <p class="gaps-page-subtitle" data-i18n="insights.gaps_subtitle">High-frequency production query clusters that no resource currently covers. Each gap is a candidate for a new Tool / Skill / Sub-Agent. Cluster a similar query group, click "Draft new resource" and let AI populate the shell.</p>
+                <div class="gaps-list" id="gaps-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/common.js?v=33"></script>
+    <script src="/js/viz.js?v=5"></script>
+    <script src="/js/i18n.js?v=35"></script>
+</body>
+</html>

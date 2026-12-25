@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OxySourcing - Resources</title>
+    <link rel="stylesheet" href="/css/style.css?v=59">
+    <script src="/js/jquery.min.js"></script>
+</head>
+<body class="allow-scroll">
+<script>
+// Apply sidebar collapsed state synchronously before first paint to
+// prevent the expand→collapse transition flash on every page load.
+try { if (localStorage.getItem('oxysourcing_sidebar_collapsed') === '1') document.body.setAttribute('data-sidebar', 'collapsed'); }
+catch(e) {}
+</script>
+    <aside class="app-sidebar" id="app-sidebar">
+        <div class="app-sidebar-head">
+            <a href="/" class="app-sidebar-logo">OxySourcing</a>
+            <button type="button" class="app-sidebar-collapse" id="app-sidebar-collapse" title="Collapse sidebar" data-i18n-title="nav.collapse" aria-label="Collapse sidebar" data-i18n-aria-label="nav.collapse"><span class="app-sidebar-collapse-icon">«</span></button>
+        </div>
+        <nav class="app-sidebar-nav">
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_main">Workflow</div>
+                <a href="/" data-page="/" ><span class="app-sidebar-icon">📈</span><span class="app-sidebar-label" data-i18n="nav.insights">Insights</span></a>
+                <a href="/resources.html" data-page="/resources.html" ><span class="app-sidebar-icon">📦</span><span class="app-sidebar-label" data-i18n="nav.resources">Resources</span></a>
+                <a href="/recall.html" data-page="/recall.html" ><span class="app-sidebar-icon">🔍</span><span class="app-sidebar-label" data-i18n="nav.recall">Recall</span></a>
+                <a href="/eval.html" data-page="/eval.html" ><span class="app-sidebar-icon">📊</span><span class="app-sidebar-label" data-i18n="nav.eval">Eval</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_admin">Admin</div>
+                <a href="/pools.html" data-page="/pools.html" ><span class="app-sidebar-icon">🗂</span><span class="app-sidebar-label" data-i18n="nav.pools">Pools</span></a>
+                <a href="/promote.html" data-page="/promote.html" ><span class="app-sidebar-icon">🚀</span><span class="app-sidebar-label" data-i18n="nav.promote">Promote</span></a>
+                <a href="/approvals.html" data-page="/approvals.html" ><span class="app-sidebar-icon">✅</span><span class="app-sidebar-label" data-i18n="nav.approvals">Approvals</span></a>
+                <a href="/storage.html" data-page="/storage.html" ><span class="app-sidebar-icon">💾</span><span class="app-sidebar-label" data-i18n="nav.storage">Storage</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_quality">Data quality</div>
+                <a href="/scan.html" data-page="/scan.html" ><span class="app-sidebar-icon">🩺</span><span class="app-sidebar-label" data-i18n="nav.scan">Scan</span></a>
+                <a href="/mine.html" data-page="/mine.html" ><span class="app-sidebar-icon">⛏</span><span class="app-sidebar-label" data-i18n="nav.mine">Mine</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_ops">Ops</div>
+                <a href="/prompts.html" data-page="/prompts.html" ><span class="app-sidebar-icon">💬</span><span class="app-sidebar-label" data-i18n="nav.prompts">Prompts</span></a>
+                <a href="/usage.html" data-page="/usage.html" ><span class="app-sidebar-icon">📉</span><span class="app-sidebar-label" data-i18n="nav.usage">Usage</span></a>
+                <a href="/audit.html" data-page="/audit.html" ><span class="app-sidebar-icon">📜</span><span class="app-sidebar-label" data-i18n="nav.audit">Audit</span></a>
+            </div>
+            <div class="app-sidebar-nav-divider"></div>
+            <a href="/help.html" data-page="/help.html" ><span class="app-sidebar-icon">❓</span><span class="app-sidebar-label" data-i18n="nav.help">Help</span></a>
+        </nav>
+        <div class="app-sidebar-pool">
+            <select id="pool-selector" class="pool-selector"></select>
+        </div>
+        <div class="app-sidebar-account">
+            <!-- user chip injected by injectUserChip() (common.js) -->
+            <!-- lang switch injected by injectSwitcher() (i18n.js) -->
+        </div>
+    </aside>
+    <button type="button" class="app-mobile-hamburger" id="app-mobile-hamburger" aria-label="Open menu" data-i18n-aria-label="nav.menu_open"><span></span><span></span><span></span></button>
+
+    <div class="page">
+        <div class="page-header">
+            <h2 data-i18n="page.resources.title">Resources</h2>
+            <div class="page-header-actions">
+                <div class="page-control-group" title="Switch between grid browsing and detail editing">
+                    <span class="page-group-label" data-i18n="resources.view">View:</span>
+                    <div class="view-toggle" id="view-toggle">
+                        <button class="view-toggle-btn active" data-mode="grid" data-i18n="resources.grid">Grid</button>
+                        <button class="view-toggle-btn" data-mode="detail" data-i18n="resources.detail">Detail</button>
+                    </div>
+                </div>
+
+                <div class="page-control-divider"></div>
+
+                <div class="page-control-group" title="Filter resources by name, content, or descriptors">
+                    <span class="page-group-label" data-i18n="resources.find">Find:</span>
+                    <input type="text" id="resource-search" class="resource-search-input" placeholder="Search name / content / descriptors..." data-i18n-placeholder="resources.search_placeholder">
+                    <button id="btn-select-mode" class="btn btn-sm" title="Toggle multi-select for batch tag / delete / generate" data-i18n="resources.select_mode">Select</button>
+                    <button id="btn-stale-filter" class="btn btn-sm" title="Show only resources that haven't been recalled in the last 30 days" data-i18n="resources.stale_filter">🕒 Stale only</button>
+                </div>
+
+                <div class="page-control-divider"></div>
+
+                <div class="page-control-group" title="Bulk import / export and create new resources">
+                    <span class="page-group-label" data-i18n="resources.manage">Manage:</span>
+                    <button id="btn-upload-json" class="btn btn-sm" title="Import resources from JSON or CSV" data-i18n="btn.import">Import</button>
+                    <div class="export-dropdown">
+                        <button id="btn-export-json" class="btn btn-sm has-caret" title="Export all resources"><span data-i18n="resources.export">Export</span><span class="btn-caret" aria-hidden="true"></span></button>
+                        <div class="export-menu" id="export-menu">
+                            <button class="export-menu-item" data-format="json" data-i18n="resources.export_json">Export JSON</button>
+                            <button class="export-menu-item" data-format="csv" data-i18n="resources.export_csv">Export CSV</button>
+                        </div>
+                    </div>
+                    <input type="file" id="file-upload" accept=".json,.csv" style="display:none;">
+                    <a href="/scan.html" class="btn btn-sm" title="Find duplicate / conflicting descriptors across resources" data-i18n="resources.hygiene">Hygiene</a>
+                    <button id="btn-ai-draft" class="btn btn-sm btn-ai" title="Describe what you need in one sentence — AI fills out the entire resource" data-i18n="resources.draft_with_ai">✨ Draft with AI</button>
+                    <button id="btn-add-resource" class="btn btn-sm btn-primary" title="Create a new resource" data-i18n="resources.add">+ Add</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="tags-bar" id="tags-bar"></div>
+        <div id="stale-banner" class="stale-banner" style="display:none;"></div>
+        <div class="resource-list" id="resource-list"></div>
+
+        <div class="detail-view" id="detail-view" style="display:none">
+            <div class="detail-sidebar">
+                <div class="detail-sidebar-list" id="detail-sidebar-list"></div>
+            </div>
+            <div class="detail-panel" id="detail-panel">
+                <div class="detail-panel-nav" id="detail-panel-nav">
+                    <button class="btn btn-sm" id="btn-prev" data-i18n="btn.prev">← Prev</button>
+                    <span id="detail-nav-info"></span>
+                    <button class="btn btn-sm" id="btn-next" data-i18n="btn.next">Next →</button>
+                    <button class="btn btn-sm btn-primary" id="btn-detail-save" style="margin-left:auto;" data-i18n="btn.save">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resource Form Modal -->
+    <div class="modal" id="resource-modal">
+        <div class="modal-content modal-detail-form">
+            <div class="modal-header">
+                <h3 id="modal-title" data-i18n="resources.add_resource">Add Resource</h3>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="form-resource-id" id="form-resource-id" style="display:none;"></div>
+            <form id="resource-form">
+                <input type="hidden" id="form-id">
+                <div id="resource-form-grid">
+                    <div id="resource-meta-col">
+                        <div class="form-row-2col">
+                            <div class="form-group" style="flex:1">
+                                <label>ID <span class="form-kq-hint" data-i18n="resources.id_optional_hint">(optional — leave blank to auto-generate)</span></label>
+                                <input type="text" id="form-id-input" placeholder="e.g. search_flights" autocomplete="off" data-i18n-placeholder="resources.ph_id">
+                            </div>
+                            <div class="form-group" style="flex:1">
+                                <label data-i18n="resources.name">Name</label>
+                                <input type="text" id="form-name" required placeholder="Resource name" data-i18n-placeholder="resources.ph_name">
+                            </div>
+                        </div>
+                        <div class="form-row-2col">
+                            <div class="form-group" style="flex:1">
+                                <label data-i18n="resources.tags_label">Tags (comma-separated)</label>
+                                <input type="text" id="form-tags" placeholder="e.g. tool, search, web" data-i18n-placeholder="resources.ph_tags">
+                            </div>
+                        </div>
+                        <div class="form-row-2col">
+                            <div class="form-group" style="flex:1">
+                                <label data-i18n="resources.content">Content</label>
+                                <textarea id="form-content" required placeholder="Content returned on recall" data-i18n-placeholder="resources.ph_content"></textarea>
+                            </div>
+                            <div class="form-group" style="flex:1">
+                                <label><span data-i18n="resources.notes">Notes</span> <span class="form-kq-hint" data-i18n="resources.notes_hint">(supplementary info for LLM)</span></label>
+                                <textarea id="form-notes" placeholder="Extra context to help LLM generate better candidates" data-i18n-placeholder="resources.ph_notes"></textarea>
+                            </div>
+                        </div>
+                        <div id="form-custom-fields-section" style="display:none;">
+                            <div class="form-custom-fields-header"><span data-i18n="pool.custom_fields">Custom fields</span> <span class="form-kq-hint" data-i18n="resources.custom_fields_hint">(used by recall filter expressions)</span></div>
+                            <div id="form-custom-fields-list"></div>
+                        </div>
+                    </div>
+                    <div id="resource-lists-col">
+                        <div class="form-kq-panel form-kq-3col">
+                            <div class="form-kq-col">
+                                <div class="form-kq-header">
+                                    <span><span data-i18n="resources.descriptors">Descriptors</span> <span class="form-kq-hint" data-i18n="resources.descriptors_hint">(in vector DB)</span></span>
+                                    <button type="button" class="btn btn-sm btn-desc-sort" id="btn-desc-sort" title="Sort by hits: original → most → least → original" data-i18n="resources.sort_original">Sort: Original ↕</button>
+                                </div>
+                                <div class="form-kq-list" id="form-descriptors-list"></div>
+                                <div id="desc-prune-hint" class="desc-prune-hint" style="display:none;"></div>
+                                <div class="form-kq-add">
+                                    <input type="text" id="form-descriptor-new" placeholder="Add descriptor..." data-i18n-placeholder="resources.ph_add_descriptor">
+                                    <button type="button" class="btn btn-sm btn-primary" id="btn-add-descriptor">+</button>
+                                </div>
+                            </div>
+                            <div class="form-kq-col form-kq-col-center">
+                                <div class="form-kq-header">
+                                    <span data-i18n="resources.candidates">Candidates</span> <span class="form-kq-hint" data-i18n="resources.candidates_hint">(LLM generated)</span>
+                                </div>
+                                <div class="form-kq-list" id="form-candidates-list"></div>
+                                <div class="form-kq-generate-row">
+                                    <button type="button" class="btn btn-sm btn-ai" id="btn-generate" data-i18n="resources.generate">✨ Generate</button>
+                                    <a href="/prompts.html" target="_blank" class="form-kq-prompt-link" title="Edit the LLM prompt used by Generate (opens in a new tab)" data-i18n="nav.prompts">⚙</a>
+                                    <span class="viz-loading" id="gen-loading" style="display:none;" data-i18n="generic.generating">Generating...</span>
+                                </div>
+                                <div class="form-kq-add">
+                                    <input type="text" id="form-candidate-new" placeholder="Add candidate..." data-i18n-placeholder="resources.ph_add_candidate">
+                                    <button type="button" class="btn btn-sm btn-primary" id="btn-add-candidate">+</button>
+                                </div>
+                            </div>
+                            <div class="form-kq-col">
+                                <div class="form-kq-header"><span data-i18n="resources.test_queries">Test Queries</span> <span class="form-kq-hint" data-i18n="resources.test_queries_hint">(eval set)</span></div>
+                                <div class="form-kq-list" id="form-test-queries-list"></div>
+                                <div class="form-kq-add">
+                                    <input type="text" id="form-test-query-new" placeholder="Add test query..." data-i18n-placeholder="resources.ph_add_test_query">
+                                    <button type="button" class="btn btn-sm btn-primary" id="btn-add-test-query">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" id="btn-open-in-detail" title="Open this resource in Detail mode" style="display:none;" data-i18n="resources.open_in_detail">Open in Detail ↗</button>
+                    <span class="form-actions-spacer"></span>
+                    <button type="button" class="btn" id="btn-cancel" data-i18n="btn.cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary" data-i18n="btn.save">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Import progress bar -->
+    <div class="import-progress" id="import-progress" style="display:none">
+        <div class="import-progress-info"><span id="import-progress-text" data-i18n="generic.importing">Importing...</span></div>
+        <div class="import-progress-bar"><div class="import-progress-fill" id="import-progress-fill"></div></div>
+    </div>
+
+    <!-- AI Draft modal -->
+    <div class="modal" id="ai-draft-modal">
+        <div class="modal-content modal-ai-draft">
+            <div class="modal-header">
+                <h3 data-i18n="resources.draft_modal_title">✨ Draft a Resource with AI</h3>
+                <button class="modal-close" id="ai-draft-close">&times;</button>
+            </div>
+            <div class="form-group">
+                <label><span data-i18n="resources.draft_with_ai">Describe what you need</span> <span class="form-kq-hint" data-i18n="resources.draft_one_sentence">(one sentence is enough)</span></label>
+                <textarea id="ai-draft-idea" rows="3" placeholder="e.g. a tool that books restaurants by city + cuisine + party size" data-i18n-placeholder="resources.draft_idea_placeholder"></textarea>
+            </div>
+            <div id="ai-draft-status" class="ai-draft-status" style="display:none;"></div>
+            <div class="form-actions">
+                <button type="button" class="btn" id="ai-draft-cancel" data-i18n="btn.cancel">Cancel</button>
+                <button type="button" class="btn btn-primary" id="ai-draft-go" data-i18n="resources.draft_btn">Draft →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Batch action bar -->
+    <div class="batch-bar" id="batch-bar" style="display:none">
+        <span id="batch-count">0 <span data-i18n="insights.selected_count_suffix">selected</span></span>
+        <button class="btn btn-sm" id="btn-batch-select-all" title="Select every resource currently loaded" data-i18n="btn.select_all">Select All</button>
+        <button class="btn btn-sm" id="btn-batch-clear" data-i18n="btn.clear">Clear</button>
+        <button class="btn btn-sm" id="btn-batch-tags" data-i18n="resources.tags_btn">Tags</button>
+        <button class="btn btn-sm btn-danger" id="btn-batch-delete" data-i18n="btn.delete">Delete</button>
+        <button class="btn btn-sm btn-ai" id="btn-batch-generate" data-i18n="resources.batch_generate">✨ Batch Generate</button>
+        <span class="viz-loading" id="batch-loading" style="display:none;" data-i18n="generic.generating">Generating...</span>
+    </div>
+
+    <!-- Batch tags popover -->
+    <div class="batch-tags-popover" id="batch-tags-popover" style="display:none">
+        <div class="batch-tags-popover-content">
+            <div class="batch-tags-popover-header">
+                <span data-i18n="resources.batch_tag_title">Batch Tag Edit</span>
+                <button class="modal-close" id="batch-tags-close">&times;</button>
+            </div>
+            <div class="batch-tags-section">
+                <div class="batch-tags-label" data-i18n="resources.existing_tags">Existing tags (click to add to input)</div>
+                <div class="batch-tags-existing" id="batch-tags-existing"></div>
+            </div>
+            <div class="batch-tags-section">
+                <div class="batch-tags-label" data-i18n="resources.add_tags_label">Add tags (comma-separated)</div>
+                <input type="text" id="batch-tags-add-input" placeholder="tag1, tag2" data-i18n-placeholder="resources.ph_tags_input">
+                <button class="btn btn-sm btn-primary" id="btn-batch-tags-add" data-i18n="resources.add_to_selected">Add to Selected</button>
+            </div>
+            <div class="batch-tags-section">
+                <div class="batch-tags-label" data-i18n="resources.remove_tags_label">Remove tags (comma-separated)</div>
+                <input type="text" id="batch-tags-remove-input" placeholder="tag1, tag2" data-i18n-placeholder="resources.ph_tags_input">
+                <button class="btn btn-sm btn-danger" id="btn-batch-tags-remove" data-i18n="resources.remove_from_selected">Remove from Selected</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- A/B Test modal -->
+    <div class="modal" id="ab-test-modal">
+        <div class="modal-content modal-wide">
+            <div class="modal-header">
+                <h3 data-i18n="resources.ab_title">A/B Test — Descriptors vs Candidates</h3>
+                <button class="modal-close" id="ab-test-close">&times;</button>
+            </div>
+            <div class="ab-test-controls">
+                <label>Top-N: <input type="number" id="ab-test-topn" value="5" min="1" max="20" style="width:60px;"></label>
+                <button class="btn btn-sm btn-primary" id="btn-ab-test-run" data-i18n="resources.ab_run">Run</button>
+                <span class="viz-loading" id="ab-test-loading" style="display:none;" data-i18n="resources.ab_testing">Testing...</span>
+            </div>
+            <div id="ab-test-results"></div>
+        </div>
+    </div>
+
+    <script src="/js/common.js?v=33"></script>
+    <script src="/js/resources.js?v=35"></script>
+    <script src="/js/i18n.js?v=35"></script>
+</body>
+</html>

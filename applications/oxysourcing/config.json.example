@@ -1,0 +1,58 @@
+{
+  "default": {
+    "embedding": {
+      "triton": {
+        "url": "http://localhost:8001/v2/models/embedding/infer",
+        "batch_size": 32,
+        "max_concurrent": 4
+      },
+      "openai": {
+        "api_key": "",
+        "base_url": "https://api.openai.com/v1",
+        "model": "text-embedding-ada-002",
+        "batch_size": 100,
+        "max_concurrent": 4
+      }
+    },
+    "vector_backends": {
+      "vearch": {
+        "master_url": "http://localhost:8817",
+        "router_url": "http://localhost:9001",
+        "db_name": "oxysourcing",
+        "max_concurrent": 8,
+        "delete_on_pool_remove": false
+      }
+    },
+    "es": {
+      "hosts": ["http://localhost:9200"],
+      "user": "",
+      "password": "",
+      "index_prefix": "oxysourcing",
+      "timeout": 60,
+      "bulk_size": 500,
+      "max_retries": 3,
+      "delete_on_pool_remove": false
+    },
+    "server": {
+      "host": "0.0.0.0",
+      "port": 8080
+    },
+    "visualization": {
+      "method": "tsne",
+      "perplexity": 30
+    },
+    "llm": {
+      "api_key": "",
+      "base_url": "http://localhost:8080/v1/chat/completions",
+      "model": ""
+    }
+  },
+
+  "development": {
+    "_comment": "Dev overrides — inherits everything from default."
+  },
+
+  "production": {
+    "_comment": "Production overrides — inherits everything from default."
+  }
+}

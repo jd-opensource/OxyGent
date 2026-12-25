@@ -1,0 +1,8 @@
+numpy
+fastapi
+uvicorn[standard]
+pydantic
+scikit-learn
+httpx
+elasticsearch>=7.17,<8
+python-dotenv

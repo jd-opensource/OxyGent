@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OxySourcing - Evaluation</title>
+    <link rel="stylesheet" href="/css/style.css?v=59">
+    <script src="/js/jquery.min.js"></script>
+</head>
+<body class="allow-scroll">
+<script>
+// Apply sidebar collapsed state synchronously before first paint to
+// prevent the expand→collapse transition flash on every page load.
+try { if (localStorage.getItem('oxysourcing_sidebar_collapsed') === '1') document.body.setAttribute('data-sidebar', 'collapsed'); }
+catch(e) {}
+</script>
+    <aside class="app-sidebar" id="app-sidebar">
+        <div class="app-sidebar-head">
+            <a href="/" class="app-sidebar-logo">OxySourcing</a>
+            <button type="button" class="app-sidebar-collapse" id="app-sidebar-collapse" title="Collapse sidebar" data-i18n-title="nav.collapse" aria-label="Collapse sidebar" data-i18n-aria-label="nav.collapse"><span class="app-sidebar-collapse-icon">«</span></button>
+        </div>
+        <nav class="app-sidebar-nav">
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_main">Workflow</div>
+                <a href="/" data-page="/" ><span class="app-sidebar-icon">📈</span><span class="app-sidebar-label" data-i18n="nav.insights">Insights</span></a>
+                <a href="/resources.html" data-page="/resources.html" ><span class="app-sidebar-icon">📦</span><span class="app-sidebar-label" data-i18n="nav.resources">Resources</span></a>
+                <a href="/recall.html" data-page="/recall.html" ><span class="app-sidebar-icon">🔍</span><span class="app-sidebar-label" data-i18n="nav.recall">Recall</span></a>
+                <a href="/eval.html" data-page="/eval.html" ><span class="app-sidebar-icon">📊</span><span class="app-sidebar-label" data-i18n="nav.eval">Eval</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_admin">Admin</div>
+                <a href="/pools.html" data-page="/pools.html" ><span class="app-sidebar-icon">🗂</span><span class="app-sidebar-label" data-i18n="nav.pools">Pools</span></a>
+                <a href="/promote.html" data-page="/promote.html" ><span class="app-sidebar-icon">🚀</span><span class="app-sidebar-label" data-i18n="nav.promote">Promote</span></a>
+                <a href="/approvals.html" data-page="/approvals.html" ><span class="app-sidebar-icon">✅</span><span class="app-sidebar-label" data-i18n="nav.approvals">Approvals</span></a>
+                <a href="/storage.html" data-page="/storage.html" ><span class="app-sidebar-icon">💾</span><span class="app-sidebar-label" data-i18n="nav.storage">Storage</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_quality">Data quality</div>
+                <a href="/scan.html" data-page="/scan.html" ><span class="app-sidebar-icon">🩺</span><span class="app-sidebar-label" data-i18n="nav.scan">Scan</span></a>
+                <a href="/mine.html" data-page="/mine.html" ><span class="app-sidebar-icon">⛏</span><span class="app-sidebar-label" data-i18n="nav.mine">Mine</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_ops">Ops</div>
+                <a href="/prompts.html" data-page="/prompts.html" ><span class="app-sidebar-icon">💬</span><span class="app-sidebar-label" data-i18n="nav.prompts">Prompts</span></a>
+                <a href="/usage.html" data-page="/usage.html" ><span class="app-sidebar-icon">📉</span><span class="app-sidebar-label" data-i18n="nav.usage">Usage</span></a>
+                <a href="/audit.html" data-page="/audit.html" ><span class="app-sidebar-icon">📜</span><span class="app-sidebar-label" data-i18n="nav.audit">Audit</span></a>
+            </div>
+            <div class="app-sidebar-nav-divider"></div>
+            <a href="/help.html" data-page="/help.html" ><span class="app-sidebar-icon">❓</span><span class="app-sidebar-label" data-i18n="nav.help">Help</span></a>
+        </nav>
+        <div class="app-sidebar-pool">
+            <select id="pool-selector" class="pool-selector"></select>
+        </div>
+        <div class="app-sidebar-account">
+            <!-- user chip injected by injectUserChip() (common.js) -->
+            <!-- lang switch injected by injectSwitcher() (i18n.js) -->
+        </div>
+    </aside>
+    <button type="button" class="app-mobile-hamburger" id="app-mobile-hamburger" aria-label="Open menu" data-i18n-aria-label="nav.menu_open"><span></span><span></span><span></span></button>
+
+    <div class="page eval-page-layout">
+        <div class="eval-history-sidebar">
+            <div class="eval-history-header">
+                <span data-i18n="eval.history">History</span>
+                <span class="eval-history-hint-inline" data-i18n="eval.history_hint">Tick 2 to compare</span>
+            </div>
+            <div class="eval-history-list" id="eval-history-list"></div>
+        </div>
+
+        <div class="eval-main">
+            <div class="page-header">
+                <h2 data-i18n="page.eval.title">Evaluation</h2>
+                <div class="eval-controls">
+                    <input type="text" id="eval-note" placeholder="Optional note" data-i18n-placeholder="eval.note_placeholder" data-i18n-placeholder="eval.note_placeholder" class="eval-note-input">
+                    <div class="topk-control">
+                        <label>Top-K: <span id="eval-topn-value">5</span></label>
+                        <input type="range" id="eval-topn" min="1" max="50" value="5">
+                    </div>
+                    <button id="btn-run-eval" class="btn btn-primary" data-i18n="eval.run">Run Evaluation</button>
+                    <button id="btn-optimize" class="btn btn-ai" title="Autonomous optimizer: diagnose worst failures, apply patches, re-eval, until goal or budget" data-i18n="eval.optimize">✨ Optimize</button>
+                    <span class="viz-loading" id="eval-loading" style="display:none;" data-i18n="generic.running">Running...</span>
+                </div>
+            </div>
+
+            <!-- Optimizer config modal -->
+            <div class="modal" id="optimizer-modal">
+                <div class="modal-content modal-ai-draft">
+                    <div class="modal-header">
+                        <h3 data-i18n="eval.optimizer_title">✨ Run the Recall Optimizer</h3>
+                        <button class="modal-close" id="optimizer-close">&times;</button>
+                    </div>
+                    <p class="form-kq-hint" style="margin-bottom:14px;" data-i18n-html="eval.optimizer_intro_html">The optimizer iterates: diagnose worst failures → simulate the patch in memory → re-eval against the overlay → repeat. <strong>Production vectors are never modified.</strong> Proposed patches land in the Patch Tray for human review; only on Approve do they actually hit the store.</p>
+                    <div class="form-row-2col">
+                        <div class="form-group" style="flex:1">
+                            <label><span data-i18n="eval.goal_recall_label">Goal Recall@N</span> <span class="form-kq-hint" data-i18n="eval.goal_recall_hint">(stop when reached)</span></label>
+                            <input type="number" id="opt-goal-recall" step="0.05" min="0" max="1" value="0.9">
+                        </div>
+                        <div class="form-group" style="flex:1">
+                            <label data-i18n="eval.top_n">Top-N</label>
+                            <input type="number" id="opt-top-n" min="1" max="50" value="5">
+                        </div>
+                    </div>
+                    <div class="form-row-2col">
+                        <div class="form-group" style="flex:1">
+                            <label data-i18n="eval.max_iter">Max iterations</label>
+                            <input type="number" id="opt-max-iter" min="1" max="20" value="5">
+                        </div>
+                        <div class="form-group" style="flex:1">
+                            <label data-i18n="eval.targets_per_iter">Failures per iteration</label>
+                            <input type="number" id="opt-targets" min="1" max="20" value="5">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="opt-checkbox-row"><input type="checkbox" id="opt-allow-remove" checked> <span data-i18n-html="eval.allow_remove_html">Allow LLM to propose <em>removing</em> descriptors from intercepting resources</span></label>
+                        <label class="opt-checkbox-row"><input type="checkbox" id="opt-allow-promote" checked> <span data-i18n-html="eval.allow_promote_html">Allow LLM to propose <em>promoting</em> failing test queries → descriptors</span></label>
+                        <label class="opt-checkbox-row"><input type="checkbox" id="opt-dry-run"> <span data-i18n-html="eval.dry_run_html"><strong>Dry run</strong> — show diagnoses + patches but don't queue them in the tray</span></label>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn" id="optimizer-cancel" data-i18n="btn.cancel">Cancel</button>
+                        <button type="button" class="btn btn-ai" id="optimizer-go" data-i18n="eval.start_optimizer">✨ Start Optimizer</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live optimizer progress panel -->
+            <div class="opt-panel" id="opt-panel" style="display:none;">
+                <div class="opt-panel-head">
+                    <span class="opt-panel-title" data-i18n="eval.optimizer_running">✨ Recall Optimizer — running</span>
+                    <span class="opt-panel-summary" id="opt-summary" data-i18n="eval.starting">starting…</span>
+                    <span class="opt-panel-spacer"></span>
+                    <button class="btn btn-sm btn-danger" id="opt-stop" data-i18n="btn.stop">Stop</button>
+                    <button class="btn btn-sm" id="opt-close" style="display:none;" data-i18n="btn.close">Close</button>
+                </div>
+                <!-- Iteration progress bar. Hidden until the
+                     first iteration_started event arrives. -->
+                <div class="opt-progress" id="opt-progress" style="display:none;">
+                    <div class="opt-progress-track">
+                        <div class="opt-progress-fill" id="opt-progress-fill"></div>
+                    </div>
+                    <span class="opt-progress-label" id="opt-progress-label"></span>
+                </div>
+                <div class="opt-metrics" id="opt-metrics"></div>
+                <div class="opt-tree" id="opt-tree"></div>
+                <div class="opt-final" id="opt-final" style="display:none;"></div>
+            </div>
+
+            <!-- Patch Tray: pending optimizer patches awaiting human review -->
+            <div class="patch-tray" id="patch-tray" style="display:none;">
+                <div class="patch-tray-head">
+                    <span class="patch-tray-title" data-i18n="eval.patch_tray">📥 Patch Tray</span>
+                    <span class="patch-tray-summary" id="patch-tray-summary"></span>
+                    <span class="opt-panel-spacer"></span>
+                    <button class="btn btn-sm" id="patch-tray-refresh" title="Reload" data-i18n-title="autopilot.runs_reload_title">↻</button>
+                </div>
+                <div class="patch-tray-body" id="patch-tray-body"></div>
+            </div>
+
+            <!-- Metrics -->
+            <!-- Regression banner — appears when the latest run regressed
+                 vs the previous one beyond the configured threshold. -->
+            <div id="eval-regression-banner" class="eval-regression-banner" style="display:none;"></div>
+
+            <div class="eval-metrics" id="eval-metrics" style="display:none;">
+                <div class="metric-card">
+                    <div class="metric-value" id="m-recall">-</div>
+                    <div class="metric-label" data-i18n="eval.metric_recall">Recall@N</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="m-mrr">-</div>
+                    <div class="metric-label" data-i18n="eval.metric_mrr">MRR@N</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="m-total">-</div>
+                    <div class="metric-label" data-i18n="eval.metric_total">Total Queries</div>
+                </div>
+                <div class="metric-card metric-pass">
+                    <div class="metric-value" id="m-pass">-</div>
+                    <div class="metric-label" data-i18n="eval.metric_pass">Passed</div>
+                </div>
+                <div class="metric-card metric-fail">
+                    <div class="metric-value" id="m-fail">-</div>
+                    <div class="metric-label" data-i18n="eval.metric_fail">Failed</div>
+                </div>
+            </div>
+
+            <!-- M5: weighted metrics + FP-rate (only shown when populated) -->
+            <div class="eval-m5-metrics" id="eval-m5-metrics" style="display:none;"></div>
+
+            <!-- Compare view -->
+            <div class="eval-compare" id="eval-compare" style="display:none;"></div>
+
+            <!-- Tabs -->
+            <div class="eval-tabs" id="eval-tabs" style="display:none;">
+                <button class="btn eval-tab active" data-tab="failed" data-i18n="eval.tab_failed">Failed Cases</button>
+                <button class="btn eval-tab" data-tab="passed" data-i18n="eval.tab_passed">Passed Cases</button>
+                <button class="btn eval-tab eval-tab-negative" data-tab="negative" style="display:none;"><span data-i18n="eval.tab_negative">Negative GT</span> <span class="eval-tab-count" id="eval-tab-neg-count">0</span></button>
+                <button class="btn eval-tab" data-tab="breakdown" data-i18n="eval.tab_breakdown">By segment</button>
+                <button class="btn eval-tab" data-tab="clusters" data-i18n="eval.tab_clusters">✨ Cluster failures</button>
+            </div>
+
+            <!-- Results -->
+            <div class="eval-results" id="eval-results"></div>
+        </div>
+    </div>
+
+    <script src="/js/common.js?v=33"></script>
+    <script src="/js/eval.js?v=20"></script>
+    <script src="/js/i18n.js?v=35"></script>
+</body>
+</html>

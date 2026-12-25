@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OxySourcing - Pools</title>
+    <link rel="stylesheet" href="/css/style.css?v=59">
+    <script src="/js/jquery.min.js"></script>
+</head>
+<body class="allow-scroll">
+<script>
+// Apply sidebar collapsed state synchronously before first paint to
+// prevent the expand→collapse transition flash on every page load.
+try { if (localStorage.getItem('oxysourcing_sidebar_collapsed') === '1') document.body.setAttribute('data-sidebar', 'collapsed'); }
+catch(e) {}
+</script>
+    <aside class="app-sidebar" id="app-sidebar">
+        <div class="app-sidebar-head">
+            <a href="/" class="app-sidebar-logo">OxySourcing</a>
+            <button type="button" class="app-sidebar-collapse" id="app-sidebar-collapse" title="Collapse sidebar" data-i18n-title="nav.collapse" aria-label="Collapse sidebar" data-i18n-aria-label="nav.collapse"><span class="app-sidebar-collapse-icon">«</span></button>
+        </div>
+        <nav class="app-sidebar-nav">
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_main">Workflow</div>
+                <a href="/" data-page="/" ><span class="app-sidebar-icon">📈</span><span class="app-sidebar-label" data-i18n="nav.insights">Insights</span></a>
+                <a href="/resources.html" data-page="/resources.html" ><span class="app-sidebar-icon">📦</span><span class="app-sidebar-label" data-i18n="nav.resources">Resources</span></a>
+                <a href="/recall.html" data-page="/recall.html" ><span class="app-sidebar-icon">🔍</span><span class="app-sidebar-label" data-i18n="nav.recall">Recall</span></a>
+                <a href="/eval.html" data-page="/eval.html" ><span class="app-sidebar-icon">📊</span><span class="app-sidebar-label" data-i18n="nav.eval">Eval</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_admin">Admin</div>
+                <a href="/pools.html" data-page="/pools.html" ><span class="app-sidebar-icon">🗂</span><span class="app-sidebar-label" data-i18n="nav.pools">Pools</span></a>
+                <a href="/promote.html" data-page="/promote.html" ><span class="app-sidebar-icon">🚀</span><span class="app-sidebar-label" data-i18n="nav.promote">Promote</span></a>
+                <a href="/approvals.html" data-page="/approvals.html" ><span class="app-sidebar-icon">✅</span><span class="app-sidebar-label" data-i18n="nav.approvals">Approvals</span></a>
+                <a href="/storage.html" data-page="/storage.html" ><span class="app-sidebar-icon">💾</span><span class="app-sidebar-label" data-i18n="nav.storage">Storage</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_quality">Data quality</div>
+                <a href="/scan.html" data-page="/scan.html" ><span class="app-sidebar-icon">🩺</span><span class="app-sidebar-label" data-i18n="nav.scan">Scan</span></a>
+                <a href="/mine.html" data-page="/mine.html" ><span class="app-sidebar-icon">⛏</span><span class="app-sidebar-label" data-i18n="nav.mine">Mine</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_ops">Ops</div>
+                <a href="/prompts.html" data-page="/prompts.html" ><span class="app-sidebar-icon">💬</span><span class="app-sidebar-label" data-i18n="nav.prompts">Prompts</span></a>
+                <a href="/usage.html" data-page="/usage.html" ><span class="app-sidebar-icon">📉</span><span class="app-sidebar-label" data-i18n="nav.usage">Usage</span></a>
+                <a href="/audit.html" data-page="/audit.html" ><span class="app-sidebar-icon">📜</span><span class="app-sidebar-label" data-i18n="nav.audit">Audit</span></a>
+            </div>
+            <div class="app-sidebar-nav-divider"></div>
+            <a href="/help.html" data-page="/help.html" ><span class="app-sidebar-icon">❓</span><span class="app-sidebar-label" data-i18n="nav.help">Help</span></a>
+        </nav>
+        <div class="app-sidebar-pool">
+            <select id="pool-selector" class="pool-selector"></select>
+        </div>
+        <div class="app-sidebar-account">
+            <!-- user chip injected by injectUserChip() (common.js) -->
+            <!-- lang switch injected by injectSwitcher() (i18n.js) -->
+        </div>
+    </aside>
+    <button type="button" class="app-mobile-hamburger" id="app-mobile-hamburger" aria-label="Open menu" data-i18n-aria-label="nav.menu_open"><span></span><span></span><span></span></button>
+
+    <div class="page">
+        <div class="page-header">
+            <h2 data-i18n="page.pools.title">Pool Management</h2>
+            <div class="page-header-actions">
+                <a class="btn btn-sm" href="/promote.html" title="Diff two pools and promote selected resources between them"><span data-i18n="pool.compare">⇆ Compare &amp; promote</span></a>
+                <button id="btn-new-pool" class="btn btn-primary" data-i18n="pool.new">+ New Pool</button>
+            </div>
+        </div>
+
+        <div class="pool-health-bar" id="pool-health-bar" style="display:none;"></div>
+
+        <div class="pool-list" id="pool-list"></div>
+    </div>
+
+    <!-- Create Pool Modal -->
+    <div class="modal" id="pool-modal">
+        <div class="modal-content modal-wide">
+            <div class="modal-header">
+                <h3 data-i18n="pool.create">Create Pool</h3>
+                <button class="modal-close" id="pool-modal-close">&times;</button>
+            </div>
+            <form id="pool-form">
+                <div class="form-group">
+                    <label data-i18n="pool.name">Pool Name</label>
+                    <input type="text" id="pool-name" required placeholder="e.g. My Agent Tools" data-i18n-placeholder="pool.ph_name">
+                </div>
+                <div class="form-group">
+                    <label data-i18n="pool.vector_backend">Vector Backend</label>
+                    <select id="pool-vector-backend">
+                        <option value="vearch" selected>Vearch</option>
+                    </select>
+                    <span class="form-kq-hint" data-i18n="pool.vearch_only">Vearch is the only supported vector backend.</span>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="pool.embedding_backend">Embedding Backend</label>
+                    <select id="pool-embedding-backend">
+                        <option value="triton" selected data-i18n="pool.triton_service">Triton Service</option>
+                        <option value="openai" data-i18n="pool.openai_api">OpenAI API</option>
+                    </select>
+                </div>
+                <div class="form-group" id="pool-embedding-model-row" style="display:none;">
+                    <label><span data-i18n="pool.embedding_model">Embedding Model</span> <span class="form-kq-hint" data-i18n="pool.embedding_model_hint">(optional, uses config.json default if empty)</span></label>
+                    <input type="text" id="pool-embedding-model" placeholder="e.g. text-embedding-ada-002" data-i18n-placeholder="pool.ph_embedding_model">
+                </div>
+                <div class="form-group">
+                    <label><span data-i18n="pool.custom_fields">Custom Fields</span> <span class="form-kq-hint" data-i18n="pool.custom_fields_hint">(per-resource metadata for recall filters — locked once the pool is created)</span></label>
+                    <div class="pool-fields-list" id="pool-fields-list"></div>
+                    <button type="button" class="btn btn-sm" id="pool-field-add" data-i18n="pool.add_field">+ Add field</button>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" id="pool-cancel" data-i18n="btn.cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary" data-i18n="pool.create">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Endpoint Manager Modal -->
+    <div class="modal" id="endpoint-modal">
+        <div class="modal-content modal-wide">
+            <div class="modal-header">
+                <h3 id="endpoint-modal-title" data-i18n="endpoint.title">Recall Endpoints</h3>
+                <button class="modal-close" id="endpoint-modal-close">&times;</button>
+            </div>
+            <div class="endpoint-modal-body">
+                <div class="endpoint-list-pane">
+                    <div class="endpoint-list-header">
+                        <span data-i18n="endpoint.list_label">Endpoints</span>
+                        <button class="btn btn-sm btn-primary" id="endpoint-new" data-i18n="btn.new">+ New</button>
+                    </div>
+                    <div class="endpoint-list" id="endpoint-list"></div>
+                </div>
+                <div class="endpoint-edit-pane" id="endpoint-edit-pane" style="display:none;">
+                    <input type="hidden" id="endpoint-id">
+                    <div class="form-group" id="endpoint-id-row" style="display:none;">
+                        <label><span data-i18n="endpoint.id_label">ID</span> <span class="form-kq-hint" data-i18n-html="endpoint.id_hint">(used as <code>?endpoint_id=</code> when calling the API)</span></label>
+                        <div class="endpoint-id-readonly-wrap">
+                            <code id="endpoint-id-readonly" class="endpoint-id-readonly"></code>
+                            <button type="button" class="btn btn-sm" id="endpoint-id-copy-pane" data-i18n="btn.copy">Copy</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="endpoint.name">Name</label>
+                        <input type="text" id="endpoint-name" placeholder="e.g. CN region only" data-i18n-placeholder="endpoint.ph_name">
+                    </div>
+                    <div class="form-group">
+                        <label><span data-i18n="endpoint.description_label">Description</span> <span class="form-kq-hint" data-i18n="endpoint.optional">(optional)</span></label>
+                        <input type="text" id="endpoint-description" placeholder="What this endpoint is for" data-i18n-placeholder="endpoint.ph_description">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="endpoint.default_topk">Default Top-K</label>
+                        <input type="number" id="endpoint-topk" min="1" max="50" value="5">
+                    </div>
+                    <div class="form-group">
+                        <label><span data-i18n="endpoint.filter_label">Filter Expression</span>
+                            <span class="form-kq-hint" data-i18n-html="endpoint.filter_hint_html">Available identifiers: tags, name, content, notes, recall_count, descriptors, test_queries, candidates, plus any custom field key. Helpers: len, lower, upper, startswith, endswith, contains. <strong>Use <code>{{name}}</code> for runtime parameters</strong> — callers pass them as <code>params</code> on /api/recall. Example: <code>recall_type == {{value}} and 'public' in tags</code></span>
+                        </label>
+                        <textarea id="endpoint-filter" rows="4" placeholder="Leave blank for no filter (default endpoint)" data-i18n-placeholder="endpoint.ph_filter"></textarea>
+                        <div class="endpoint-filter-status" id="endpoint-filter-status"></div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-danger" id="endpoint-delete" data-i18n="btn.delete">Delete</button>
+                        <span class="form-actions-spacer"></span>
+                        <button type="button" class="btn" id="endpoint-cancel" data-i18n="btn.cancel">Cancel</button>
+                        <button type="button" class="btn btn-primary" id="endpoint-save" data-i18n="btn.save">Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auto-pilot Modal (L4) -->
+    <div class="modal" id="autopilot-modal">
+        <div class="modal-content modal-wide modal-autopilot">
+            <div class="modal-header">
+                <h3 id="autopilot-modal-title" data-i18n="autopilot.title_emoji">🤖 Auto-pilot</h3>
+                <button class="modal-close" id="autopilot-modal-close">&times;</button>
+            </div>
+            <div class="autopilot-body">
+                <div class="autopilot-warning">
+                    <strong data-i18n="autopilot.warning_lead">Auto-pilot watches KPIs and auto-runs Mine + Optimizer dry-run when thresholds breach.</strong>
+                    <span data-i18n-html="autopilot.warning_body">Outputs land in the Mining Tray and Patch Tray for <em>human approval</em>.
+                    Production descriptors are <strong>never</strong> auto-modified — same red line as L3.</span>
+                </div>
+
+                <div class="autopilot-toggle">
+                    <label class="autopilot-enable-label">
+                        <input type="checkbox" id="autopilot-enabled">
+                        <span><strong data-i18n="autopilot.enable_label">Enable auto-pilot for this pool</strong></span>
+                    </label>
+                </div>
+
+                <div class="autopilot-grid">
+                    <div class="autopilot-section">
+                        <div class="autopilot-section-title" data-i18n="autopilot.section_breach">Breach thresholds</div>
+                        <p class="form-kq-hint">Pipeline triggers when ANY rule fires for <code>breach_consecutive_n</code> consecutive snapshots in a row.</p>
+                        <div class="form-row-2col">
+                            <div class="form-group" style="flex:1">
+                                <label data-i18n="autopilot.lbl_recall_below">Weighted recall@N below</label>
+                                <input type="number" id="autopilot-recall" step="0.01" min="0" max="1">
+                            </div>
+                            <div class="form-group" style="flex:1">
+                                <label data-i18n="autopilot.lbl_fp_above">Weighted FP-rate above</label>
+                                <input type="number" id="autopilot-fp" step="0.01" min="0" max="1">
+                            </div>
+                        </div>
+                        <div class="form-row-2col">
+                            <div class="form-group" style="flex:1">
+                                <label data-i18n="autopilot.lbl_drift_below">Drift weighted-coverage below</label>
+                                <input type="number" id="autopilot-drift" step="0.01" min="0" max="1">
+                            </div>
+                            <div class="form-group" style="flex:1">
+                                <label data-i18n="autopilot.lbl_breach_n">Breach consecutive N</label>
+                                <input type="number" id="autopilot-consec" min="1" max="10">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="autopilot-section">
+                        <div class="autopilot-section-title" data-i18n="autopilot.section_cadence">Cadence &amp; safety</div>
+                        <div class="form-row-2col">
+                            <div class="form-group" style="flex:1">
+                                <label data-i18n="autopilot.lbl_snap_interval">Snapshot interval (min)</label>
+                                <input type="number" id="autopilot-snap-interval" min="5" max="1440">
+                            </div>
+                            <div class="form-group" style="flex:1">
+                                <label data-i18n="autopilot.lbl_pipeline_gap">Min pipeline gap (min)</label>
+                                <input type="number" id="autopilot-pipeline-gap" min="30" max="10080">
+                            </div>
+                        </div>
+                        <div class="form-row-2col">
+                            <div class="form-group" style="flex:1">
+                                <label data-i18n="autopilot.lbl_circuit_failures">Circuit-breaker failures</label>
+                                <input type="number" id="autopilot-circuit-failures" min="1" max="20">
+                            </div>
+                            <div class="form-group" style="flex:1">
+                                <label data-i18n="autopilot.lbl_circuit_cooldown">Cooldown after trip (min)</label>
+                                <input type="number" id="autopilot-circuit-cooldown" min="60" max="10080">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="autopilot-section">
+                        <div class="autopilot-section-title" data-i18n="autopilot.section_stages">Pipeline stages</div>
+                        <label class="opt-checkbox-row"><input type="checkbox" id="autopilot-stage-mining"> <span data-i18n="autopilot.stage_mining">Mining (filter + cluster + frequency aggregate)</span></label>
+                        <label class="opt-checkbox-row"><input type="checkbox" id="autopilot-stage-mining-llm"> <span data-i18n="autopilot.stage_mining_llm">↳ Use LLM triage on mined queries</span></label>
+                        <label class="opt-checkbox-row"><input type="checkbox" id="autopilot-stage-optimizer"> <span data-i18n="autopilot.stage_optimizer">Optimizer dry-run (diagnose worst failures, no apply)</span></label>
+                    </div>
+                </div>
+
+                <div class="autopilot-section">
+                    <div class="autopilot-section-title" data-i18n="autopilot.section_notifications">Notifications (webhooks)</div>
+                    <p class="form-kq-hint" data-i18n="autopilot.section_notifications_hint">Push KPI breach + pipeline events to your team's Slack / Lark / DingTalk channel or a generic JSON webhook. Receivers fire only after circuit-breaker checks pass.</p>
+                    <label class="opt-checkbox-row" title="When humans approve patches in the tray, automatically run an eval afterward and audit the diff. Catches the 'approved a stack of patches and forgot to retest' failure mode."><input type="checkbox" id="autopilot-auto-eval"> <span data-i18n="autopilot.auto_eval_after_approval">Run an eval automatically after every patch approval (audits the recall delta)</span></label>
+                    <div class="autopilot-webhooks" id="autopilot-webhooks"></div>
+                    <div class="autopilot-webhook-add">
+                        <select id="autopilot-webhook-format">
+                            <option value="generic" data-i18n="autopilot.webhook_format_generic">Generic JSON</option>
+                            <option value="slack" data-i18n="autopilot.webhook_format_slack">Slack incoming webhook</option>
+                            <option value="lark" data-i18n="autopilot.webhook_format_lark">Lark / 飞书 bot</option>
+                            <option value="dingtalk" data-i18n="autopilot.webhook_format_dingtalk">DingTalk bot</option>
+                        </select>
+                        <input type="text" id="autopilot-webhook-name" placeholder="Friendly name (e.g. #routing-alerts)" data-i18n-placeholder="autopilot.webhook_name_ph">
+                        <input type="url" id="autopilot-webhook-url" placeholder="https://hooks.slack.com/services/..." data-i18n-placeholder="autopilot.webhook_url_ph">
+                        <button type="button" class="btn btn-sm" id="autopilot-webhook-add" data-i18n="autopilot.webhook_add">+ Add</button>
+                    </div>
+                </div>
+
+                <div class="autopilot-section">
+                    <div class="autopilot-section-title" data-i18n="autopilot.section_kpi_7d">Last 7 days</div>
+                    <div id="autopilot-kpi-chart" class="autopilot-kpi-chart"></div>
+                </div>
+
+                <div class="autopilot-section">
+                    <div class="autopilot-section-title">
+                        <span data-i18n="autopilot.recent_runs">Recent runs</span>
+                        <button class="btn btn-sm" id="autopilot-runs-refresh" title="Reload" data-i18n-title="autopilot.runs_reload_title">↻</button>
+                    </div>
+                    <div id="autopilot-runs-list" class="autopilot-runs-list"></div>
+                </div>
+
+                <div class="autopilot-section">
+                    <div class="autopilot-section-title" data-i18n="autopilot.section_brief_24h">Brief (last 24h)</div>
+                    <div id="autopilot-brief" class="autopilot-brief"></div>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-ai" id="autopilot-tick-now" title="Run a tick right now (honors all rate limits + breach checks)" data-i18n="autopilot.tick_now" data-i18n-title="autopilot.tick_now_title">▶ Tick now</button>
+                <button type="button" class="btn btn-ai" id="autopilot-pipeline-now" title="Force-run the pipeline regardless of breaches (one-shot manual sweep)" data-i18n="autopilot.pipeline_now" data-i18n-title="autopilot.pipeline_now_title">⚡ Run pipeline now</button>
+                <span class="form-actions-spacer"></span>
+                <button type="button" class="btn" id="autopilot-cancel" data-i18n="btn.close">Close</button>
+                <button type="button" class="btn btn-primary" id="autopilot-save" data-i18n="autopilot.save_config">Save config</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/common.js?v=33"></script>
+    <script src="/js/pools.js?v=15"></script>
+    <script src="/js/i18n.js?v=35"></script>
+</body>
+</html>

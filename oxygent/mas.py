@@ -944,6 +944,8 @@ class MAS(BaseModel):
 
             if message_type in ["stream", "stream_end"]:
                 # Enqueue
+                if node_id not in self.stream_dict:
+                    self.stream_dict[node_id] = []
                 if message_type == "stream":
                     delta = message.get("content", {}).get("delta", "")
                     if node_id not in self.stream_dict:

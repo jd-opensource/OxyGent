@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OxySourcing - Help</title>
+    <link rel="stylesheet" href="/css/style.css?v=59">
+    <script src="/js/jquery.min.js"></script>
+</head>
+<body class="allow-scroll lang-en">
+<script>
+// Apply sidebar collapsed state synchronously before first paint to
+// prevent the expand→collapse transition flash on every page load.
+try { if (localStorage.getItem('oxysourcing_sidebar_collapsed') === '1') document.body.setAttribute('data-sidebar', 'collapsed'); }
+catch(e) {}
+</script>
+    <aside class="app-sidebar" id="app-sidebar">
+        <div class="app-sidebar-head">
+            <a href="/" class="app-sidebar-logo">OxySourcing</a>
+            <button type="button" class="app-sidebar-collapse" id="app-sidebar-collapse" title="Collapse sidebar" data-i18n-title="nav.collapse" aria-label="Collapse sidebar" data-i18n-aria-label="nav.collapse"><span class="app-sidebar-collapse-icon">«</span></button>
+        </div>
+        <nav class="app-sidebar-nav">
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_main">Workflow</div>
+                <a href="/" data-page="/" ><span class="app-sidebar-icon">📈</span><span class="app-sidebar-label" data-i18n="nav.insights">Insights</span></a>
+                <a href="/resources.html" data-page="/resources.html" ><span class="app-sidebar-icon">📦</span><span class="app-sidebar-label" data-i18n="nav.resources">Resources</span></a>
+                <a href="/recall.html" data-page="/recall.html" ><span class="app-sidebar-icon">🔍</span><span class="app-sidebar-label" data-i18n="nav.recall">Recall</span></a>
+                <a href="/eval.html" data-page="/eval.html" ><span class="app-sidebar-icon">📊</span><span class="app-sidebar-label" data-i18n="nav.eval">Eval</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_admin">Admin</div>
+                <a href="/pools.html" data-page="/pools.html" ><span class="app-sidebar-icon">🗂</span><span class="app-sidebar-label" data-i18n="nav.pools">Pools</span></a>
+                <a href="/promote.html" data-page="/promote.html" ><span class="app-sidebar-icon">🚀</span><span class="app-sidebar-label" data-i18n="nav.promote">Promote</span></a>
+                <a href="/approvals.html" data-page="/approvals.html" ><span class="app-sidebar-icon">✅</span><span class="app-sidebar-label" data-i18n="nav.approvals">Approvals</span></a>
+                <a href="/storage.html" data-page="/storage.html" ><span class="app-sidebar-icon">💾</span><span class="app-sidebar-label" data-i18n="nav.storage">Storage</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_quality">Data quality</div>
+                <a href="/scan.html" data-page="/scan.html" ><span class="app-sidebar-icon">🩺</span><span class="app-sidebar-label" data-i18n="nav.scan">Scan</span></a>
+                <a href="/mine.html" data-page="/mine.html" ><span class="app-sidebar-icon">⛏</span><span class="app-sidebar-label" data-i18n="nav.mine">Mine</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_ops">Ops</div>
+                <a href="/prompts.html" data-page="/prompts.html" ><span class="app-sidebar-icon">💬</span><span class="app-sidebar-label" data-i18n="nav.prompts">Prompts</span></a>
+                <a href="/usage.html" data-page="/usage.html" ><span class="app-sidebar-icon">📉</span><span class="app-sidebar-label" data-i18n="nav.usage">Usage</span></a>
+                <a href="/audit.html" data-page="/audit.html" ><span class="app-sidebar-icon">📜</span><span class="app-sidebar-label" data-i18n="nav.audit">Audit</span></a>
+            </div>
+            <div class="app-sidebar-nav-divider"></div>
+            <a href="/help.html" data-page="/help.html" ><span class="app-sidebar-icon">❓</span><span class="app-sidebar-label" data-i18n="nav.help">Help</span></a>
+        </nav>
+        <div class="app-sidebar-pool">
+            <select id="pool-selector" class="pool-selector"></select>
+        </div>
+        <div class="app-sidebar-account">
+            <!-- user chip injected by injectUserChip() (common.js) -->
+            <!-- lang switch injected by injectSwitcher() (i18n.js) -->
+        </div>
+    </aside>
+    <button type="button" class="app-mobile-hamburger" id="app-mobile-hamburger" aria-label="Open menu" data-i18n-aria-label="nav.menu_open"><span></span><span></span><span></span></button>
+
+    <div class="page help-page">
+        <div class="help-toc">
+            <div class="help-toc-header">
+                <span class="help-toc-title" lang="en">Contents</span>
+                <span class="help-toc-title" lang="zh">目录</span>
+            </div>
+            <a href="#overview" lang="en">Overview</a>
+            <a href="#overview" lang="zh">概览</a>
+            <a href="#concepts" lang="en">Core Concepts</a>
+            <a href="#concepts" lang="zh">核心概念</a>
+            <a href="#workflow" lang="en">Typical Workflow</a>
+            <a href="#workflow" lang="zh">典型工作流</a>
+            <a href="#pages" lang="en">Pages</a>
+            <a href="#pages" lang="zh">页面说明</a>
+            <a href="#ai-capabilities" lang="en">AI Capabilities (L0–L4)</a>
+            <a href="#ai-capabilities" lang="zh">AI 能力 (L0–L4)</a>
+            <a href="#governance" lang="en">Approvals &amp; Governance</a>
+            <a href="#governance" lang="zh">审批 &amp; 治理</a>
+            <a href="#observability" lang="en">Observability &amp; Alerting</a>
+            <a href="#observability" lang="zh">可观测 &amp; 告警</a>
+            <a href="#hygiene" lang="en">Data Hygiene</a>
+            <a href="#hygiene" lang="zh">数据卫生</a>
+            <a href="#debugging" lang="en">Debugging Tools</a>
+            <a href="#debugging" lang="zh">排错工具</a>
+            <a href="#filter-expr" lang="en">Filter Expressions</a>
+            <a href="#filter-expr" lang="zh">过滤表达式</a>
+            <a href="#api-pools" lang="en">API · Pools</a>
+            <a href="#api-pools" lang="zh">接口 · Pools</a>
+            <a href="#api-endpoints" lang="en">API · Endpoints</a>
+            <a href="#api-endpoints" lang="zh">接口 · Endpoints</a>
+            <a href="#api-resources" lang="en">API · Resources</a>
+            <a href="#api-resources" lang="zh">接口 · Resources</a>
+            <a href="#api-recall" lang="en">API · Recall</a>
+            <a href="#api-recall" lang="zh">接口 · Recall</a>
+            <a href="#api-eval" lang="en">API · Eval</a>
+            <a href="#api-eval" lang="zh">接口 · Eval</a>
+            <a href="#api-scan" lang="en">API · Scan</a>
+            <a href="#api-scan" lang="zh">接口 · Scan</a>
+            <a href="#api-mine" lang="en">API · Mine</a>
+            <a href="#api-mine" lang="zh">接口 · Mine</a>
+            <a href="#api-autopilot" lang="en">API · Auto-pilot</a>
+            <a href="#api-autopilot" lang="zh">接口 · Auto-pilot</a>
+            <a href="#api-approvals" lang="en">API · Approvals &amp; Promote</a>
+            <a href="#api-approvals" lang="zh">接口 · 审批 &amp; 发布</a>
+            <a href="#api-llm" lang="en">API · LLM Usage</a>
+            <a href="#api-llm" lang="zh">接口 · LLM 用量</a>
+            <a href="#api-history" lang="en">API · History &amp; Audit</a>
+            <a href="#api-history" lang="zh">接口 · 历史 &amp; 审计</a>
+            <a href="#api-misc" lang="en">API · Generation, Tags, Viz</a>
+            <a href="#api-misc" lang="zh">接口 · 生成 / 标签 / 可视化</a>
+            <a href="#api-prompts" lang="en">API · Prompts</a>
+            <a href="#api-prompts" lang="zh">接口 · Prompts</a>
+            <a href="#tips" lang="en">Tips</a>
+            <a href="#tips" lang="zh">使用建议</a>
+        </div>
+
+        <div class="help-content">
+            <header class="help-header">
+                <div lang="en">
+                    <h1>OxySourcing — Agent Resource Recall Platform</h1>
+                    <p class="help-subtitle">A workbench for managing and routing the building blocks of an Agent system — Tools, Skills, Sub-Agents, Knowledge Snippets — and any other artifact that needs semantic recall, with the optimization loop (write → eval → A/B → ship → monitor) baked in.</p>
+                </div>
+                <div lang="zh">
+                    <h1>OxySourcing — Agent 资源召回平台</h1>
+                    <p class="help-subtitle">用于管理和路由 Agent 系统中各种构建块的工作台 —— 工具（Tool）、技能（Skill）、子 Agent（Sub-Agent）、知识片段，以及任何需要语义召回的对象；并把"写语料 → 评测 → A/B → 上线 → 线上监控"的优化闭环做进同一个界面。</p>
+                </div>
+            </header>
+
+            <section id="overview">
+                <div lang="en">
+                    <h2>1. Overview</h2>
+                    <p>OxySourcing is built to <strong>support Agent system development</strong>. When an Agent has hundreds of <em>Tools</em>, <em>Skills</em>, or <em>Sub-Agents</em> available, naively listing them all in the system prompt is wasteful and often outright impossible. OxySourcing solves this by treating each callable artifact as a <strong>Resource</strong> with multiple semantic surfaces, and providing a fast vector recall layer that returns just the top-K relevant resources for the current user query.</p>
+                    <p>Anything that an Agent needs to retrieve semantically can be stored as a Resource, including:</p>
+                    <ul>
+                        <li><strong>Tools</strong> — function-call definitions (e.g., <code>search_flights</code>, <code>send_email</code>, <code>query_database</code>)</li>
+                        <li><strong>Skills</strong> — reusable prompt fragments / capabilities</li>
+                        <li><strong>Sub-Agents</strong> — specialized agents addressable as a single callable unit</li>
+                        <li><strong>Knowledge snippets</strong>, FAQs, policy documents, code examples, runbooks, etc.</li>
+                    </ul>
+                    <p>Beyond CRUD, OxySourcing covers the <strong>full optimization loop</strong>:</p>
+                    <ul>
+                        <li><strong>Write</strong> — describe each resource with descriptors / candidates / test queries; let the LLM bootstrap candidates from <code>content + notes</code>.</li>
+                        <li><strong>Eval</strong> — run the held-out test set, compare two runs side-by-side, drill into per-case failures.</li>
+                        <li><strong>A/B</strong> — pit current descriptors against candidate descriptors on the same test queries.</li>
+                        <li><strong>Ship</strong> — call <code>POST /api/recall</code> at runtime with optional <em>endpoint</em> + <em>params</em> for filtered retrieval (e.g., region / priority / language scopes).</li>
+                        <li><strong>Monitor</strong> — Insights → Production tab tracks QPS, latency p50/p95/p99, score distribution, and surfaces low-confidence queries for triage.</li>
+                    </ul>
+                </div>
+                <div lang="zh">
+                    <h2>1. 概览</h2>
+                    <p>OxySourcing 的核心目标是<strong>辅助 Agent 系统的搭建</strong>。当 Agent 可调用的 <em>Tool</em>、<em>Skill</em>、<em>Sub-Agent</em> 多达数百个时，把它们全部塞进 system prompt 既浪费上下文也往往根本塞不下。OxySourcing 把每个可调用对象抽象成一个<strong>资源（Resource）</strong>，附带多个语义面，并提供一个高效的向量召回层 —— 在运行时根据用户查询，仅返回 Top-K 相关的资源。</p>
+                    <p>任何需要语义检索的对象都可以建模为 Resource，例如：</p>
+                    <ul>
+                        <li><strong>Tool（工具）</strong> —— 函数调用定义（如 <code>search_flights</code>、<code>send_email</code>、<code>query_database</code>）</li>
+                        <li><strong>Skill（技能）</strong> —— 可复用的 prompt 片段 / 能力封装</li>
+                        <li><strong>Sub-Agent（子 Agent）</strong> —— 作为单个调用单元的专项 Agent</li>
+                        <li><strong>知识片段</strong>、FAQ、政策文档、代码示例、运维手册等等</li>
+                    </ul>
+                    <p>除了基础的增删改查，OxySourcing 把<strong>整个优化闭环</strong>都做了进来：</p>
+                    <ul>
+                        <li><strong>写</strong> —— 用 descriptor / candidate / test query 描述每个资源；可以让 LLM 基于 <code>content + notes</code> 自动生成 candidate。</li>
+                        <li><strong>评测</strong> —— 跑一遍 test queries 看 recall@N / MRR@N，两次评估并排对比，逐条 case 下钻。</li>
+                        <li><strong>A/B</strong> —— 在同一组 test queries 上对比"当前 descriptors"和"candidate descriptors"两套方案。</li>
+                        <li><strong>上线</strong> —— 运行时调用 <code>POST /api/recall</code>，可选传入 <em>endpoint</em> + <em>params</em> 做带过滤的召回（按地区 / 优先级 / 语种等）。</li>
+                        <li><strong>线上监控</strong> —— Insights → Production tab 跟踪 QPS、延迟 p50/p95/p99、分数分布，并把低置信度 query 单独列出来供修复。</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="concepts">
+                <div lang="en">
+                    <h2>2. Core Concepts</h2>
+                    <div class="help-concept">
+                        <h3>Resource</h3>
+                        <p>The unit of routing. A Resource bundles its <code>id</code> (string — auto-generated UUID, or you can provide your own short string), <code>name</code>, <code>content</code>, <code>notes</code>, <code>tags</code>, optional <code>custom</code> fields, and three text lists used for embedding:</p>
+                        <ul>
+                            <li><strong>Descriptors</strong> — production-active phrases. Each descriptor is embedded; queries are matched against them at recall time. Think of them as "ways a user might describe needing this Tool/Skill/Sub-Agent."</li>
+                            <li><strong>Candidates</strong> — staged phrases not yet in production. Used for A/B testing and as a holding area for LLM-generated suggestions.</li>
+                            <li><strong>Test Queries</strong> — held-out phrases used by the Eval page to measure recall@N. They are embedded but kept separate so they don't pollute production retrieval.</li>
+                        </ul>
+                        <p>Within each list, items must be unique. The same item <em>may</em> appear across lists.</p>
+                    </div>
+                    <div class="help-concept">
+                        <h3>Pool</h3>
+                        <p>A namespace for resources, vectors, and metadata. Each pool runs against a <strong>Vearch space</strong> for vector storage and an <strong>Elasticsearch index set</strong> for metadata, with a configurable <strong>embedding backend</strong> (<code>triton</code> by default, <code>openai</code> as alternative). Use pools to separate production from staging, English from Chinese, or per-tenant data.</p>
+                        <p>A Pool also locks in a <strong>custom-fields schema</strong> at creation time (see below).</p>
+                    </div>
+                    <div class="help-concept">
+                        <h3>Custom Fields</h3>
+                        <p>Per-pool metadata schema declared at <em>pool creation</em> and immutable afterwards. Each field has a <code>key</code>, optional <code>label</code>, a <code>type</code> (<code>string</code> / <code>number</code> / <code>bool</code> / <code>tags</code>), an optional <code>default</code>, and a <code>required</code> flag. Custom fields are stored on every resource in the pool and are queryable at recall time via filter expressions — e.g., a <code>region</code> field of type <code>string</code> can power filters like <code>region == 'cn'</code>.</p>
+                    </div>
+                    <div class="help-concept">
+                        <h3>Recall</h3>
+                        <p>Given a query, return the top-K resources by cosine similarity to their descriptors. Two modes:</p>
+                        <ul>
+                            <li><strong>Resources mode</strong> — returns deduplicated resources (best descriptor per resource). This is the API your Agent will call.</li>
+                            <li><strong>Vectors mode</strong> — returns raw nearest descriptors. Useful for debugging which exact phrase fired.</li>
+                        </ul>
+                    </div>
+                    <div class="help-concept">
+                        <h3>Endpoint</h3>
+                        <p>A named, pool-scoped <strong>filter expression</strong> the caller can target by id. Lets you pre-define routing scopes (e.g. <em>"only enabled tools in CN region"</em>) and call them by name from the Agent — no client-side filter logic. Filter expressions support runtime parameters via <code>{{name}}</code> placeholders. Pushable conditions (<code>==</code>, <code>in [list]</code>, etc. against a custom field) are translated to native Vearch DSL filters; non-pushable conditions fall back to a Python post-filter and still work, just slower on huge pools. The implicit <code>default</code> endpoint applies no filter. See the dedicated section <a href="#filter-expr">Filter Expressions</a> below.</p>
+                    </div>
+                    <div class="help-concept">
+                        <h3>Eval</h3>
+                        <p>Run all test queries through recall and compute <strong>recall@N</strong> and <strong>MRR@N</strong>. Each run is saved to history; pick two runs in the sidebar to enter compare mode and see metric diffs + newly-failed / newly-passed cases.</p>
+                    </div>
+                    <div class="help-concept">
+                        <h3>A/B Test</h3>
+                        <p>For a single resource: pit its current <em>descriptors</em> against its current <em>candidates</em> on its own <em>test queries</em>. Available in Detail mode. Useful for "would promoting these candidates actually help?" decisions.</p>
+                    </div>
+                    <div class="help-concept">
+                        <h3>Production Monitoring</h3>
+                        <p>The Insights page has two tabs. <em>Vector Map</em> is the t-SNE projection. <em>Production</em> shows QPS, latency p50/p95/p99, score histogram, and a low-confidence queue (top scores below your threshold). Click "Replay" on any low-confidence query to open it in the Recall page.</p>
+                    </div>
+                    <div class="help-concept">
+                        <h3>Audit Log</h3>
+                        <p>Lightweight write trail of resource / pool / eval / endpoint / scan / patch / promote changes. Append-only; no rollback. Each row carries the actor (the username from the nav user chip — see <em>User attribution</em> below) so reviewers can answer "who did what". Useful for "who broke recall on Tuesday?" investigations.</p>
+                    </div>
+                    <div class="help-concept">
+                        <h3>Patch Tray</h3>
+                        <p>The single approval gate between AI proposals and live data. Whenever the L3 Recall Optimizer or L4 Auto-pilot proposes a descriptor / test-query change, the patch lands in the tray with <code>status=pending</code>. <strong>Production data is untouched until a human approves.</strong> Each patch carries a <code>requested_by</code> stamp (the run starter); approval/reject stamps an <code>approved_by</code>. The tray UI lives both inline on the Eval page (single-pool) and on the Approvals page (cross-pool).</p>
+                    </div>
+                    <div class="help-concept">
+                        <h3>Promote (cross-environment publish)</h3>
+                        <p>Diff two pools (typically <code>staging</code> vs <code>prod</code>) resource-by-resource and ship selected changes in one shot. Resources match by id; differing fields render side-by-side. Each row's action is one of <code>create</code> / <code>update</code> / <code>delete</code>. Custom-field values that don't fit the target pool's schema are silently dropped at the boundary. Audit log records each promoted item with the actor.</p>
+                    </div>
+                    <div class="help-concept">
+                        <h3>User attribution</h3>
+                        <p>Every page has a 👤 username chip in the nav. Click to set your name; it's stored in <code>localStorage</code> and attached to every API call as <code>X-OxySourcing-User</code>. Audit rows + patch <code>requested_by</code>/<code>approved_by</code> all use this. <strong>It's attribution, not auth</strong> — anyone can change their own name. Real auth can layer on top later. Suitable for trusted internal teams; treat the resulting audit log like a git <code>user.name</code> log, not a security boundary.</p>
+                    </div>
+                    <div class="help-concept">
+                        <h3>Webhook alerts</h3>
+                        <p>Per-pool, configured in the Auto-pilot modal. KPI breaches, pipeline events, and (optionally) auto-eval results are POSTed to your team's Slack / Lark / DingTalk channel bot or any generic JSON endpoint. Best-effort, never blocks the autopilot loop. See the <a href="#observability">Observability &amp; Alerting</a> section.</p>
+                    </div>
+                </div>
+                <div lang="zh">
+                    <h2>2. 核心概念</h2>
+                    <div class="help-concept">
+                        <h3>Resource（资源）</h3>
+                        <p>路由的基本单位。一个 Resource 包含 <code>id</code>（字符串 —— 自动生成 UUID 或你自己传入的短字符串）、<code>name</code>、<code>content</code>、<code>notes</code>、<code>tags</code>、可选的 <code>custom</code> 字段，以及三组用于向量化的文本列表：</p>
+                        <ul>
+                            <li><strong>Descriptors</strong> —— 生产环境实际生效的短语。每条 descriptor 都会被向量化，召回时与用户 query 做相似度匹配。可以理解为"用户可能用哪些说法来调用这个 Tool/Skill/Sub-Agent"。</li>
+                            <li><strong>Candidates</strong> —— 暂未上线的短语，用于 A/B 测试，也是 LLM 生成短语的暂存区。</li>
+                            <li><strong>Test Queries</strong> —— 留出集，用于 Eval 页面计算 recall@N。它们也被向量化，但与 Descriptor 隔离，避免污染生产召回。</li>
+                        </ul>
+                        <p>每个列表内部不允许出现重复项；但同一短语<em>可以</em>跨列表出现。</p>
+                    </div>
+                    <div class="help-concept">
+                        <h3>Pool（资源池）</h3>
+                        <p>资源、向量和元数据的命名空间。每个 Pool 在 <strong>Vearch space</strong> 中存放向量，在 <strong>Elasticsearch 索引</strong>中存放元数据，并使用一个可配置的<strong>嵌入后端</strong>（默认 <code>triton</code>，也可选 <code>openai</code>）。可以用 Pool 来隔离生产与测试、中英文、或多租户数据。</p>
+                        <p>Pool 在创建时还要锁定一份<strong>自定义字段 schema</strong>（见下）。</p>
+                    </div>
+                    <div class="help-concept">
+                        <h3>Custom Fields（自定义字段）</h3>
+                        <p>Pool 级别的元数据 schema，在<em>创建 Pool 时</em>声明，之后不可修改。每个字段有 <code>key</code>、可选 <code>label</code>、<code>type</code>（<code>string</code> / <code>number</code> / <code>bool</code> / <code>tags</code>）、可选 <code>default</code> 和 <code>required</code>。自定义字段会存在该 Pool 的每个资源上，可以在召回时通过过滤表达式访问 —— 比如 <code>type=string</code> 的 <code>region</code> 字段可以支撑 <code>region == 'cn'</code> 这类过滤。</p>
+                    </div>
+                    <div class="help-concept">
+                        <h3>Recall（召回）</h3>
+                        <p>给定一个 query，按 descriptors 的余弦相似度返回 Top-K 资源。提供两种模式：</p>
+                        <ul>
+                            <li><strong>Resources 模式</strong> —— 返回去重后的资源（每个资源取最优 descriptor）。这是 Agent 真正调用的接口。</li>
+                            <li><strong>Vectors 模式</strong> —— 返回最近邻的原始 descriptor 向量，方便排查具体是哪条短语命中。</li>
+                        </ul>
+                    </div>
+                    <div class="help-concept">
+                        <h3>Endpoint（召回端点）</h3>
+                        <p>归属某个 Pool 的命名<strong>过滤表达式</strong>，调用时通过 id 引用。可以用来预先定义路由作用域（例如<em>"只召回 CN 区域且启用的工具"</em>），让 Agent 直接按名调用，无需在客户端写过滤逻辑。表达式支持 <code>{{name}}</code> 形式的运行时参数。可下推的条件（<code>==</code>、<code>in [字面量列表]</code> 等针对自定义字段）会被翻译成 Vearch 原生 DSL；不可下推的条件回退到 Python 端 post-filter，功能等价但大 pool 上较慢。隐式的 <code>default</code> endpoint 不带过滤。详见下方专门一节 <a href="#filter-expr">过滤表达式</a>。</p>
+                    </div>
+                    <div class="help-concept">
+                        <h3>Eval（评估）</h3>
+                        <p>用全部 test query 跑一次召回，计算 <strong>recall@N</strong> 与 <strong>MRR@N</strong>。每次评估都会落盘；在侧边栏勾选两条历史记录可进入对比模式，看指标差值与新增 fail / 新增 pass 的 case。</p>
+                    </div>
+                    <div class="help-concept">
+                        <h3>A/B 测试</h3>
+                        <p>对单个资源：在它自己的 test query 上对比"当前 descriptor"和"当前 candidate"两套语料。在 Detail 模式打开。适合用来回答"把这些 candidate 转正会不会真的更好"。</p>
+                    </div>
+                    <div class="help-concept">
+                        <h3>线上监控</h3>
+                        <p>Insights 页面有两个 tab。<em>Vector Map</em> 是 t-SNE 投影。<em>Production</em> 显示 QPS、延迟 p50/p95/p99、分数直方图，以及低置信度队列（top score 低于阈值的 query）。点击 "Replay" 可把某条低置信 query 直接打到 Recall 页面。</p>
+                    </div>
+                    <div class="help-concept">
+                        <h3>Audit Log（审计日志）</h3>
+                        <p>资源 / Pool / 评估 / Endpoint / Scan / Patch / Promote 等变更的轻量写入日志，仅追加、不支持回滚。每一行带有 actor（导航栏 👤 用户名提供，见下文<em>用户归属</em>），方便回答"是谁动了"。在排查"周二是谁把召回搞挂了？"这类问题时非常有用。</p>
+                    </div>
+                    <div class="help-concept">
+                        <h3>Patch Tray（待审批 patch 队列）</h3>
+                        <p>AI 提议与生产数据之间唯一的审批闸口。L3 召回优化器或 L4 自动驾驶提议任何 descriptor / test query 变更，都会先以 <code>status=pending</code> 落到 tray。<strong>没经过人工审批，生产数据完全不动</strong>。每条 patch 自带 <code>requested_by</code>（运行发起人）；批准 / 拒绝时再写入 <code>approved_by</code>。Tray 同时出现在 Eval 页面（单 Pool）和 Approvals 页面（跨 Pool）。</p>
+                    </div>
+                    <div class="help-concept">
+                        <h3>Promote（跨环境发布）</h3>
+                        <p>把两个 Pool（典型场景是 <code>staging</code> ↔ <code>prod</code>）按资源逐一对比，挑选要发布的变更一键推过去。资源按 id 匹配；差异字段并排展示。每行的动作可以是 <code>create</code> / <code>update</code> / <code>delete</code>。源 Pool 自定义字段在目标 Pool schema 中没有的会被丢弃。审计日志记录每条 promote 项及对应 actor。</p>
+                    </div>
+                    <div class="help-concept">
+                        <h3>用户归属</h3>
+                        <p>每个页面顶部都有一个 👤 用户名按钮，点击设置名字，存在 <code>localStorage</code> 里，之后所有 API 调用都附带 <code>X-OxySourcing-User</code> header。审计日志、patch 的 <code>requested_by</code> / <code>approved_by</code> 都用这个名字。<strong>仅做归属，不是鉴权</strong> —— 谁都可以自己改自己的名字，未来再叠加真鉴权层。适用于互相信任的团队场景；可以理解为类似 git 的 <code>user.name</code>，不是安全边界。</p>
+                    </div>
+                    <div class="help-concept">
+                        <h3>Webhook 告警</h3>
+                        <p>按 Pool 配置（在 Auto-pilot 弹窗里）。KPI 越限、管线事件、（可选）审批后自动 eval 结果都会以 JSON POST 到团队的 Slack / 飞书 / 钉钉群机器人或通用 webhook。尽力交付、不阻塞自动驾驶。详见 <a href="#observability">可观测 &amp; 告警</a>一节。</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="workflow">
+                <div lang="en">
+                    <h2>3. Typical Workflow</h2>
+                    <ol class="help-workflow">
+                        <li><strong>Set your name</strong> — click the 👤 chip in the nav so audit / patch tray rows attribute changes correctly.</li>
+                        <li><strong>Create a pool</strong> on the Pools page (vector backend, embedding backend, plus a custom-fields schema if you'll filter by metadata).</li>
+                        <li><strong>Define resources</strong> — for each Tool / Skill / Sub-Agent, add at least one descriptor describing how a user would request it. Add test queries for items you want to evaluate.</li>
+                        <li><strong>Generate candidates</strong> with the built-in LLM helper to expand coverage, then promote good ones to descriptors.</li>
+                        <li><strong>Run Eval</strong> to see which test queries miss. For each miss, click "Add to Descriptor / Candidate / Test Query" to harden routing. Save runs and compare two of them to track quality drift. Use the <em>By segment</em> tab to spot tags / regions where recall is much worse than the global number, and the <em>Cluster failures</em> tab to fix many related cases at once.</li>
+                        <li><strong>Optionally define endpoints</strong> on the Pools page if your Agent needs scoped recall (e.g., per-region, only-enabled tools, by recall_type).</li>
+                        <li><strong>Promote staging → prod</strong> via the Promote page once Eval signs off — diff field-by-field, tick the rows you want to ship, audit log records the publish.</li>
+                        <li><strong>Plug into your Agent</strong> — call <code>POST /api/recall</code> with the user query and (optionally) <code>endpoint_id</code> + <code>params</code>. Inject the top-K results' definitions into your Agent's context.</li>
+                        <li><strong>Watch production</strong> — Insights → Production tab. Filter by endpoint to see which one is degrading; review the <em>Coverage Gaps</em> tab for high-frequency queries no resource covers; replay or cluster low-confidence queries.</li>
+                        <li><strong>Configure Auto-pilot + webhooks</strong> on the Pool card so KPI breaches automatically run Mine + Optimizer (dry-run) and ping your team channel. All output still requires a human approval in the patch tray.</li>
+                        <li><strong>Iterate</strong> — periodically Scan to find duplicate / conflicting descriptors across resources, A/B test candidate sets, prune zero-recall descriptors / stale resources, and watch the Audit log + LLM Usage dashboard.</li>
+                    </ol>
+                </div>
+                <div lang="zh">
+                    <h2>3. 典型工作流</h2>
+                    <ol class="help-workflow">
+                        <li><strong>设置你的名字</strong> —— 点击导航栏 👤 设置用户名，这样审计日志和 patch tray 才能正确归属。</li>
+                        <li>在 Pools 页面<strong>创建一个 Pool</strong>（选择向量后端、嵌入后端；如果需要按元数据过滤，再声明自定义字段）。</li>
+                        <li><strong>定义资源</strong> —— 为每个 Tool / Skill / Sub-Agent 至少添加一条 descriptor（描述用户会怎么提出这个需求）；为想评估的资源添加 test queries。</li>
+                        <li>用内置的 LLM 辅助<strong>生成 candidates</strong>扩展覆盖面，把效果好的提升为 descriptor。</li>
+                        <li><strong>运行 Eval</strong> 查看哪些 test queries 没被召回。对于每条 miss，可直接点击 "Add to Descriptor / Candidate / Test Query" 把它沉淀回数据集。保存评估快照，对比两次结果以追踪质量漂移。用 <em>By segment</em> tab 找出表现差的 tag / 段；用 <em>Cluster failures</em> tab 一次修一类问题。</li>
+                        <li>如果 Agent 需要带作用域的召回（按地区、按 recall_type、只召回启用的工具…），在 Pools 页面<strong>定义对应 endpoint</strong>。</li>
+                        <li>Eval 通过后用 Promote 页面<strong>把 staging 推到 prod</strong> —— 字段级 diff、勾选要发布的行、审计日志记录发布人。</li>
+                        <li><strong>接入你的 Agent</strong> —— 在线时调用 <code>POST /api/recall</code>，可选传入 <code>endpoint_id</code> + <code>params</code>。把返回的 Top-K 结果定义注入 Agent 的上下文。</li>
+                        <li><strong>关注线上</strong> —— Insights → Production tab。按 endpoint 过滤看哪个端点在退化；<em>Coverage Gaps</em> tab 看没被任何资源覆盖的高频 query；低置信度 query 可重放或聚类后批量处置。</li>
+                        <li>在 Pool 卡片配置 <strong>Auto-pilot + Webhook</strong>：KPI 越限自动跑 Mine + Optimizer（dry-run）并通知团队群。所有产物仍需人工在 patch tray 审批。</li>
+                        <li><strong>持续迭代</strong> —— 定期跑 Scan 排查跨资源的重复 / 冲突 descriptor；用 A/B 测试评估 candidate；清理零召回 descriptor 和陈旧资源；关注 Audit 日志和 LLM 用量仪表盘。</li>
+                    </ol>
+                </div>
+            </section>
+
+            <section id="pages">
+                <div lang="en">
+                    <h2>4. Pages</h2>
+                    <p>The top nav surfaces the four pages used in the daily workflow plus a "More ▾" dropdown for management:</p>
+                    <h3>Top-level</h3>
+                    <ul class="help-pages">
+                        <li><strong><a href="/" data-i18n="nav.insights">Insights</a></strong> — three tabs:
+                            <ul>
+                                <li><em>Vector Map</em>: 2D / 3D t-SNE projection of all vectors. Type a query to project it into the same space and see its nearest neighbors.</li>
+                                <li><em>Production</em>: QPS, latency p50/p95/p99, score histogram. Filter all metrics by recall <strong>endpoint</strong> (so you can see which named endpoint is degrading); a horizontal "by endpoint" bar lets you click into one. Low-confidence queue toggles between flat list and <strong>✨ clustered</strong> view (cosine clustering with a "+ Test query → suggested resource" one-click action per cluster).</li>
+                                <li><em>Coverage Gaps</em>: high-frequency production query clusters that no resource currently covers. Each row has a "Replay" link and a "✨ Draft new resource" CTA that pre-fills the AI Drafter from the cluster.</li>
+                            </ul>
+                        </li>
+                        <li><strong><a href="/resources.html" data-i18n="nav.resources">Resources</a></strong> — CRUD for resources.
+                            <ul>
+                                <li><em>Grid mode</em>: card list with content preview, descriptor chips, custom-field chips, tag list, descriptor coverage bar; ⤢ to open in Detail, ✕ to delete; supports search, tag filter, the <strong>🕒 Stale only</strong> filter (resources with no recall hits in the last 30 days), batch select / batch tag / batch delete / batch generate, JSON / CSV export &amp; import.</li>
+                                <li><em>Detail mode</em>: 2-column layout — left meta column has Health panel + ID/Name/Tags/Content/Notes/Custom Fields; right column has Descriptors / Candidates / Test Queries lists with sort-by-hits, A/B Test button on Candidates, and a <strong>"💡 zero-recall pruning hint"</strong> when a resource has &gt; 8 descriptors and some have never matched. Sidebar lists all resources for quick switching with unsaved-changes guard.</li>
+                            </ul>
+                        </li>
+                        <li><strong><a href="/recall.html" data-i18n="nav.recall">Recall</a></strong> — interactive query playground. Choose an endpoint (or default), supply <code>{{name}}</code> placeholder values, view raw or formatted results, copy the equivalent cURL. Stores recall history; results expose "+ Descriptor / + Candidate / + Test Query" buttons to feed misses back into the dataset. Two debugging tools:
+                            <ul>
+                                <li><strong>▾ Why this rank?</strong> on each result — expands a per-descriptor cosine breakdown, sorted high → low, with the matched descriptor flagged. Lets you see exactly which phrasing scored too low.</li>
+                                <li><strong>⇆ Compare two queries</strong> — side-by-side top-K + per-descriptor scores for two queries, with Δ deltas. Useful for "<code>book flight</code> works but <code>book me a flight</code> doesn't — which descriptor caused the divergence?"</li>
+                            </ul>
+                        </li>
+                        <li><strong><a href="/eval.html" data-i18n="nav.eval">Eval</a></strong> — run the test suite, save snapshots, compare two runs side-by-side. Per-failed-case "Why?" diagnoser explains who intercepted the query and suggests fixes. Additional tabs:
+                            <ul>
+                                <li><strong>By segment</strong> — group cases by tag / resource / custom field. Surfaces "global recall 87% but tag <code>flight</code> only 40%".</li>
+                                <li><strong>✨ Cluster failures</strong> — group failed cases by intercepting resource OR by query similarity, so reviewers fix many related cases in one shot.</li>
+                            </ul>
+                            A <strong>regression banner</strong> appears automatically when the latest run dropped &gt; threshold vs the previous one (configurable). Click "Compare runs" to enter compare mode pre-populated.
+                        </li>
+                    </ul>
+                    <h3>"More ▾" dropdown</h3>
+                    <ul class="help-pages">
+                        <li><strong><a href="/pools.html" data-i18n="nav.pools">Pools</a></strong> — manage pool namespaces (vector + embedding backend, custom-fields schema) and their <em>recall endpoints</em> (filter expressions). Live filter-expression validator with placeholder detection and pushdown report. Each pool card shows a live <strong>Auto-pilot status pill</strong> (🟢 healthy / 🟡 N breach / 🔴 paused) + pending-patches chip. Pool selector dropdown in the top nav lets you switch active pool from any page.</li>
+                        <li><strong><a href="/promote.html" data-i18n="nav.promote">Promote</a></strong> — diff two pools resource-by-resource and one-click promote selected changes. Sections: <em>Changed</em> (field-level diff, expandable), <em>Only in source</em> (creates), <em>Only in target</em> (deletes). Bulk select-all-create / select-all-update toolbar. Audit logs every item with the actor.</li>
+                        <li><strong><a href="/approvals.html" data-i18n="nav.approvals">Approvals</a></strong> — cross-pool queue of every patch waiting for human review. Patches reach this queue when the L3 Optimizer or L4 Auto-pilot proposes a descriptor / test-query change; production data isn't modified until you approve here. Also has a <strong>Stale resources</strong> section listing resources in any pool with no recent recall activity. The nav badge (red dot on the More ▾ button) shows your global pending count and refreshes every 60s.</li>
+                        <li><strong><a href="/storage.html" data-i18n="nav.storage">Storage</a></strong> — backend storage breakdown for the active pool (Vearch space size, ES index sizes, vector inspector with paginated table).</li>
+                        <li><strong><a href="/prompts.html" data-i18n="nav.prompts">Prompts</a></strong> — version-controlled LLM prompts used by every L1–L4 AI feature, with rollback. Sidebar lists all 5 prompts (<code>generate_candidates</code>, <code>draft_resource</code>, <code>diagnose_failure</code>, <code>optimizer_summary</code>, <code>mine_label_query</code>). Editor shows per-prompt placeholders parsed live from the template. <strong>✨ Replay</strong> button re-runs the last N persisted calls of this prompt with your draft template — side-by-side OLD vs NEW outputs so you can sanity-check before saving.</li>
+                        <li><strong><a href="/usage.html" data-i18n="nav.usage">Usage</a></strong> — token usage / cost / call-count dashboard for every L1–L4 LLM feature, broken down by prompt template. KPI cards (calls / tokens / cost / avg latency) + daily stacked bar chart (input vs output tokens, line for call count) + per-prompt breakdown table. Window selector: 24h / 7d / 30d. Cost requires <code>llm.cost_per_1k_input</code> / <code>cost_per_1k_output</code> in <code>config.json</code>.</li>
+                        <li><strong><a href="/scan.html" data-i18n="nav.scan">Scan</a></strong> — find duplicate / conflicting / similar descriptors across <em>different</em> resources (cross-resource hygiene check), with one-click resolutions.</li>
+                        <li><strong><a href="/mine.html" data-i18n="nav.mine">Mine</a></strong> — turn production traffic into ground-truth test queries. Filters noise, exact-dedupes, ranks by frequency, surfaces a "what would the historical top-1 hit have been?" hint. Approving a row appends the query to the chosen resource's <code>test_queries</code>; production descriptors are <strong>never</strong> auto-modified.</li>
+                        <li><strong><a href="/audit.html" data-i18n="nav.audit">Audit</a></strong> — append-only operation log with action / pool filters and per-row actor chip.</li>
+                    </ul>
+                </div>
+                <div lang="zh">
+                    <h2>4. 页面说明</h2>
+                    <p>顶部导航只放日常工作流相关的 4 个页面，加上一个 "More ▾" 下拉菜单收纳管理类页面：</p>
+                    <h3>顶部主导航</h3>
+                    <ul class="help-pages">
+                        <li><strong><a href="/" data-i18n="nav.insights">Insights（洞察）</a></strong> —— 三个 tab：
+                            <ul>
+                                <li><em>Vector Map</em>：全部向量的 2D / 3D t-SNE 投影。输入 query 可把它投到同一空间，并看到最近邻。</li>
+                                <li><em>Production</em>：QPS、延迟 p50/p95/p99、分数直方图。所有指标可按召回 <strong>endpoint</strong> 过滤（一眼看出哪个端点在退化）；下方还有"按 endpoint"水平柱状图，点击柱子可下钻到该 endpoint。低置信度队列支持平铺 / <strong>✨ 聚类</strong>两种视图，每个聚类带"+ Test query → 推荐资源"一键沉淀。</li>
+                                <li><em>Coverage Gaps</em>：在生产流量里高频出现、但当前没有任何资源覆盖到的 query 聚类。每行带"重放"链接和"✨ 起草新资源"按钮（自动把聚类内容传给 AI 起草器）。</li>
+                            </ul>
+                        </li>
+                        <li><strong><a href="/resources.html" data-i18n="nav.resources">Resources（资源管理）</a></strong> —— 资源的增删改查。
+                            <ul>
+                                <li><em>Grid 模式</em>：卡片列表，含内容预览、descriptor chip、自定义字段 chip、标签、descriptor 覆盖率进度条；⤢ 进入 Detail，✕ 删除；支持搜索、标签过滤、<strong>🕒 仅看陈旧</strong>过滤（近 30 天没被召回过的资源）、批量选择 / 批量打标 / 批量删除 / 批量生成，JSON / CSV 导入导出。</li>
+                                <li><em>Detail 模式</em>：两栏布局 —— 左栏是 Health 面板 + ID/Name/Tags/Content/Notes/Custom Fields；右栏是 Descriptors / Candidates / Test Queries 三个列表，支持按命中数排序，Candidates 上方有 A/B Test 按钮；当资源 descriptor 数 &gt; 8 且其中部分从未命中时，会出现 <strong>"💡 零召回精简提示"</strong>。侧边栏快速切换资源，切换前会检测未保存改动。</li>
+                            </ul>
+                        </li>
+                        <li><strong><a href="/recall.html" data-i18n="nav.recall">Recall（召回）</a></strong> —— 交互式查询调试台。可选 endpoint（或 default），填入 <code>{{name}}</code> 占位符的值，查看原始或格式化结果，一键复制等价的 cURL。保留召回历史；结果中有 "+ Descriptor / + Candidate / + Test Query" 按钮可把 miss 直接补回数据集。两个排错工具：
+                            <ul>
+                                <li><strong>▾ 为什么是这个排名？</strong>每条结果都可展开，列出该资源所有 descriptor 与 query 的余弦相似度（高 → 低），matched descriptor 高亮 —— 直接看出哪条 descriptor 分数低。</li>
+                                <li><strong>⇆ 双 Query 对比</strong>—— 把两条 query 放到同一面板看 top-K 命中和 descriptor 分数。常见场景：「book flight」命中正确，但「book me a flight」没命中 —— 一眼看出是哪条 descriptor 拉低了分数。</li>
+                            </ul>
+                        </li>
+                        <li><strong><a href="/eval.html" data-i18n="nav.eval">Eval（评估）</a></strong> —— 运行评估套件、保存历史快照、并排对比两次评估。失败 case 的 "Why?" 诊断器会说明被谁截胡并给出修复建议。新增 tab：
+                            <ul>
+                                <li><strong>分段（By segment）</strong>—— 按 tag / 资源 / 自定义字段分组看每段的 recall@N、case 数、最差 query。能看到"全局 87% 但 <code>flight</code> tag 只有 40%"这种隐藏问题。</li>
+                                <li><strong>✨ 失败聚类</strong>—— 按截胡资源 OR 按 query 相似度把失败 case 聚成簇，一次修一类。</li>
+                            </ul>
+                            当最新一次 eval 比上一次退化超过阈值时，页面顶部会自动出现<strong>退化告警 banner</strong>，点击"查看对比"直接进入对比模式。
+                        </li>
+                    </ul>
+                    <h3>"More ▾" 下拉</h3>
+                    <ul class="help-pages">
+                        <li><strong><a href="/pools.html" data-i18n="nav.pools">Pools（资源池）</a></strong> —— 管理 Pool 命名空间（向量 / 嵌入后端、自定义字段 schema）以及它们的 <em>召回 endpoint</em>（过滤表达式）。实时校验过滤表达式，自动识别占位符并报告下推情况。每张 Pool 卡片显示<strong>实时 Auto-pilot 状态徽章</strong>（🟢 健康 / 🟡 N 项越线 / 🔴 暂停）和待审 patch 计数。导航栏有 Pool 切换下拉框，任意页面都可切换当前 Pool。</li>
+                        <li><strong><a href="/promote.html" data-i18n="nav.promote">Promote（发布）</a></strong> —— 把两个 Pool 按资源逐一对比并一键把选中的差异从源 Pool 推到目标 Pool。三个段落：<em>已改动</em>（字段级 diff，可展开）、<em>仅在源</em>（新建）、<em>仅在目标</em>（删除）。带"全选改动 / 全选新建 / 清空"批量工具栏。每条 promote 都会写审计日志并归属到 actor。</li>
+                        <li><strong><a href="/approvals.html" data-i18n="nav.approvals">Approvals（待审）</a></strong> —— 跨 Pool 的待审批 patch 队列。L3 优化器和 L4 自动驾驶提议的 descriptor / test query 变更都汇入此处；点 Approve 之前生产数据不会被改动。还有<strong>陈旧资源</strong>段落列出全局所有近期无召回的资源。导航栏徽章（More ▾ 上的红点）显示全局待审数量，每 60 秒刷新。</li>
+                        <li><strong><a href="/storage.html" data-i18n="nav.storage">Storage（存储）</a></strong> —— 当前 Pool 的后端存储用量（Vearch space、ES 索引各自大小，向量分页查看器）。</li>
+                        <li><strong><a href="/prompts.html" data-i18n="nav.prompts">Prompts（提示词）</a></strong> —— L1–L4 各 AI 能力背后的 LLM Prompt 版本管理，可回滚。侧边栏列出全部 5 个 prompt（<code>generate_candidates</code>、<code>draft_resource</code>、<code>diagnose_failure</code>、<code>optimizer_summary</code>、<code>mine_label_query</code>）。编辑器按当前模板自动解析占位符。<strong>✨ Replay</strong> 按钮把当前草稿放到最近 N 次真实调用上重跑一遍，新旧输出并排对比 —— 保存前自查回归。</li>
+                        <li><strong><a href="/usage.html" data-i18n="nav.usage">Usage（用量）</a></strong> —— L1–L4 各 AI 能力的 token 用量 / 成本 / 调用次数仪表盘，按 Prompt 模板拆分。KPI 卡片（调用 / token / 成本 / 平均延迟）+ 每日堆叠柱状图（输入 vs 输出 token，叠加调用次数折线）+ 按 prompt 拆分的明细表。窗口：24h / 7d / 30d。要看到真实金额需在 <code>config.json</code> 配置 <code>llm.cost_per_1k_input</code> / <code>cost_per_1k_output</code>。</li>
+                        <li><strong><a href="/scan.html" data-i18n="nav.scan">Scan（巡检）</a></strong> —— 跨<em>不同资源</em>查找重复 / 冲突 / 相似的 descriptors，做跨资源的清洁度检查，支持一键处置。</li>
+                        <li><strong><a href="/mine.html" data-i18n="nav.mine">Mine（流量挖掘）</a></strong> —— 把生产流量挖掘成 GT test queries。过滤噪音、按文本去重、按频次排序，并附带"历史 top-1 命中"的提示。Approve 一条会把它追加到目标资源的 <code>test_queries</code>；生产 descriptors <strong>永不</strong>自动改动。</li>
+                        <li><strong><a href="/audit.html" data-i18n="nav.audit">Audit（审计）</a></strong> —— 仅追加的操作日志，可按 action / Pool 过滤；每行带 actor 徽章。</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="ai-capabilities">
+                <div lang="en">
+                    <h2>5. AI Capabilities (L0–L4)</h2>
+                    <p>OxySourcing organizes its AI features along a five-level autonomy ladder. Higher levels are strictly more autonomous, but every level above L0 enforces the same red line: <strong>production descriptors are never modified without explicit human approval</strong>. The patch tray is the single approval gate for L3 and L4.</p>
+
+                    <h3>L0 — Deterministic Recall</h3>
+                    <p>The non-AI baseline. Embeds descriptors / test queries with the configured backend (<code>triton</code> by default, <code>openai</code> as alternative; see <a href="/api/recall.html"><code>app/embedder.py</code></a>) and serves a Vearch IVF-PQ search at recall time. Cosine similarity, optional pushdown filter, deduplicated by resource. No LLM in the request path. This is what every level above is layered onto and falls back to when LLM features are turned off.</p>
+
+                    <h3>L1 — Single-shot Generation Helpers</h3>
+                    <p>One-prompt-in / one-result-out helpers a user explicitly triggers. They never persist to the store; output lands in a form for review.</p>
+                    <ul>
+                        <li><strong>Generate Candidates</strong> — <code>POST /api/resources/&#123;id&#125;/generate</code> reads <code>content + notes + existing descriptors/candidates</code> and returns N candidate phrases. Backed by the <code>generate_candidates</code> prompt in the versioned PromptStore (<a href="/prompts.html">Prompts</a> page; rollback supported).</li>
+                        <li><strong>Auto-tag</strong> — <code>POST /api/ai/auto_tag</code> proposes tags from the resource body. Pure suggestion — the user adds them.</li>
+                    </ul>
+                    <p><em>Implementation</em>: <code>app/llm_client.chat_json</code> with strict JSON schema validation; missing keys / wrong types are rejected and the LLM is asked once more before surfacing an error. No retries beyond that — these flows are user-facing and cheap to retry by hand.</p>
+
+                    <h3>L2 — Single-shot AI Drafting &amp; Diagnosis</h3>
+                    <p>Larger-scope, structured-output helpers: the LLM still runs once per request, but it reads more of the surrounding state and returns a richer artifact. Both endpoints are pure functions of (input, store snapshot) — they never write.</p>
+
+                    <h4>L2.a — AI Resource Drafter</h4>
+                    <p><code>POST /api/ai/draft_resource</code> · See <a href="/resources.html">Resources → ✨ Draft with AI</a>.</p>
+                    <p>Inputs: a one-line idea. The endpoint also injects the existing pool's resource <em>names</em> (up to 80) so the draft avoids collisions, and the pool's <em>custom-fields schema</em> so required fields are pre-filled with sensible values.</p>
+                    <p>Output: a fully-shaped <code>ResourceCreate</code> JSON (name / content / notes / descriptors / candidates / test_queries / tags / custom). The frontend drops it straight into the create-resource form for the user to review and save.</p>
+                    <p><em>Hardening</em>: list lengths are capped (12 descriptors, 12 candidates, 8 test queries, 6 tags), strings trimmed, names truncated to 120 chars, dedup by lowercase. Custom fields that aren't in the pool's schema are dropped.</p>
+
+                    <h4>L2.b — AI Failure Diagnosis</h4>
+                    <p><code>POST /api/ai/diagnose_failure</code> · See <a href="/eval.html">Eval → per-failed-case "✨ AI Diagnose"</a>.</p>
+                    <p>Inputs: the failing query, the expected resource, top-N hit list (resource_id, name, matched descriptor, score, rank), and the expected resource's full descriptor list.</p>
+                    <p>Output: a structured diagnosis with <code>verdict</code> (one of: <code>below_threshold</code>, <code>intercepted_*</code>, <code>own_descriptor_too_low</code>, etc.), a free-text <code>summary</code>, and two patch lists:</p>
+                    <ul>
+                        <li><code>add_descriptors_to_expected</code> — phrasings the LLM thinks should be added to the expected resource.</li>
+                        <li><code>remove_descriptors_from_intercepting</code> — descriptors on <em>other</em> top-N resources that the LLM judges to be too greedy and should be removed (each with a per-entry <code>reason</code>).</li>
+                    </ul>
+                    <p><em>Hardening</em>: every <code>remove</code> entry is validated against the actual top-N we showed the LLM and against the resource's current descriptor list. Suggestions targeting unknown resources or descriptors are silently dropped (the LLM occasionally hallucinates ids; refusing them upfront keeps the patch tray clean).</p>
+
+                    <h3>L3 — Recall Optimizer Agent (sandboxed loop)</h3>
+                    <p><code>POST /api/ai/optimize_recall</code> (SSE stream) · See <a href="/eval.html">Eval → ✨ Optimize</a>. Implementation: <code>app/optimizer_sandbox.py</code>.</p>
+                    <p>An autonomous, goal-driven loop that iterates: <strong>diagnose worst failures → propose patches → simulate them in a sandbox → re-eval → decide whether to keep going</strong>. Stops when the goal is met, max iterations is reached, or no progress is detected.</p>
+                    <p>Per-iteration loop:</p>
+                    <ol>
+                        <li><strong>Pick the worst <code>targets_per_iter</code> cases</strong> from the most-recent simulated eval (rank=None first, then largest rank).</li>
+                        <li>For each case, call the L2.b <em>diagnose_failure</em> prompt to get patch suggestions.</li>
+                        <li><strong>Stage</strong> each patch into the sandbox <code>Overlay</code> (an in-memory <code>add_vecs</code> dict + <code>remove_set</code> layered on top of the live store at scoring time).</li>
+                        <li>Re-run the eval against the sandbox. The cached top-K (over-fetched to 50) is re-scored with the overlay applied; vectors for added descriptors are encoded once and cached for the rest of the run.</li>
+                        <li>Emit <code>iteration_finished</code> with the simulated recall delta. If <code>delta &lt;= 0</code> for two iterations in a row, the loop terminates with <code>no_progress</code>.</li>
+                    </ol>
+                    <p><em>Streaming protocol (SSE)</em>: each event is a single line <code>data: &lt;json&gt;\n\n</code>. Event types include <code>run_started</code>, <code>iteration_started</code>, <code>case_diagnosed</code>, <code>case_failed</code>, <code>patch_proposed</code>, <code>patch_skipped</code>, <code>iteration_finished</code>, <code>run_finished</code>, <code>error</code>. The client can disconnect at any time — a watcher task polls <code>request.is_disconnected()</code> every 0.5s and the optimizer checks the flag at iteration boundaries.</p>
+                    <p><em>Sandbox tradeoffs</em> (deliberate, documented in <code>optimizer_sandbox.py</code>):</p>
+                    <ul>
+                        <li>The simulated re-eval reuses the original top-K; <strong>removes</strong> can therefore over-report quality drops if a previously-hidden good result sat beyond the cached K. Mitigated by over-fetching K=50.</li>
+                        <li><strong>Adds</strong> use freshly-encoded vectors against cached query vectors; cosine is exact within float-precision noise.</li>
+                        <li>Absolute simulated recall numbers can drift ±1–3pp vs a real eval, but trends are directionally correct. The optimizer uses sim deltas as decision signal; real ground truth comes from the eval the user runs <em>after</em> approving patches.</li>
+                    </ul>
+                    <p><em>Patch tray</em>: when the run finishes, every staged patch (with its run_id, action_type, target resource, originating case, verdict, reason) is persisted to ES with <code>status=pending</code>. Production data is untouched. The user reviews on the Eval page; on Approve, each patch is re-validated against the <em>current</em> store (status mutates to <code>stale</code> if the resource changed in the meantime) and applied via <code>store.apply_patch</code>. On Reject the row flips to <code>rejected</code>; the run can also be discarded wholesale via <code>DELETE /api/patch_tray?run_id=…</code>.</p>
+                    <p><em>Knobs</em>: <code>goal_recall</code>, <code>goal_mrr</code>, <code>top_n</code>, <code>max_iterations</code>, <code>targets_per_iter</code>, <code>allow_remove</code>, <code>allow_promote</code> (treats failing test queries as candidates → descriptors), <code>dry_run</code> (diagnose+propose only, no sim re-eval, nothing persisted).</p>
+                    <p><em>Audit</em>: every approve / reject / discard appends a row to the audit log, scoped to the pool.</p>
+
+                    <h3>L4 — Auto-pilot (KPI-watched, self-triggering)</h3>
+                    <p><code>app/autopilot.py</code> + endpoints under <a href="#api-autopilot">API · Auto-pilot</a>. UI: <a href="/pools.html">Pools → 🤖 Auto-pilot</a>.</p>
+                    <p>Per-pool watcher that periodically takes a KPI snapshot and, when KPIs breach configured thresholds, automatically launches the <strong>L3 optimizer in dry-run mode + an optional Mine pass</strong>. The output still lands in the patch tray for human approval — auto-pilot widens what triggers a run, not what gets shipped.</p>
+                    <p><em>Three primitives</em> wired together:</p>
+                    <ol>
+                        <li><code>snapshot_kpis(pool, config)</code> — runs eval to compute weighted recall@N and weighted FP-rate (FP defined as a high top-1 score on a query the user marked "no GT"); runs the drift estimator to compute weighted-coverage of the test set vs production traffic. Persists one row per snapshot to ES.</li>
+                        <li><code>check_breaches(config, kpi_history)</code> — rule engine. Triggers when <em>any</em> rule fires for <code>breach_consecutive_n</code> consecutive snapshots. Default rules: <code>weighted_recall_at_n_below=0.85</code>, <code>weighted_fp_rate_above=0.15</code>, <code>drift_weighted_coverage_below=0.6</code>. Consecutive-N gate prevents one-shot noise from triggering pipeline storms.</li>
+                        <li><code>run_pipeline(pool, trigger)</code> — Mining (configurable: window_days, limit, use_llm) → Optimizer dry-run (top_n, max_iterations, targets_per_iter, goal_recall) → Tray. Each stage is independently togglable.</li>
+                    </ol>
+                    <p><em>Scheduler</em>: a background task in <code>app/main.py</code> calls <code>tick(pool_id)</code> every N minutes for every pool with <code>enabled=true</code>. <code>tick()</code> is idempotent and decides per-call whether to snapshot and whether to launch a pipeline.</p>
+                    <p><em>Safety boundaries</em> (preserved from L0–L3):</p>
+                    <ul>
+                        <li><strong>Default off</strong>. <code>enabled=false</code> is the bedrock — nothing happens until the user explicitly opts in on a per-pool basis.</li>
+                        <li><strong>Dry-run only</strong>. Pipelines never bypass the patch tray. Approval remains the only path to mutate descriptors.</li>
+                        <li><strong>Reflection cache</strong>. <code>min_pipeline_gap_min</code> (default 6h) — if a pipeline ran recently we suppress new launches regardless of breach severity.</li>
+                        <li><strong>Circuit breaker</strong>. <code>circuit_consecutive_failures</code> (default 3) failed runs in a row → autopilot pauses for <code>circuit_cooldown_min</code> (default 12h) and surfaces an alert in the UI.</li>
+                        <li><strong>Budget caps</strong>. We lean on the L3 optimizer's existing <code>max_iterations</code> + <code>targets_per_iter</code> caps; auto-pilot doesn't raise them.</li>
+                    </ul>
+                    <p><em>Observability</em>: <code>GET /api/autopilot/runs</code> returns the last K runs with stage-level status; <code>GET /api/autopilot/kpis</code> returns the snapshot history for the chart on the Pools modal; <code>GET /api/autopilot/brief</code> returns a "what's been happening" 24h summary including any active breaches.</p>
+
+                    <h3>Cross-cutting building blocks</h3>
+                    <ul>
+                        <li><strong>Versioned PromptStore</strong> (<code>app/prompts.py</code>) — every LLM call resolves through a named prompt with version history and rollback. <code>generate_candidates</code>, <code>draft_resource</code>, <code>diagnose_failure</code>, <code>mine_label_query</code> all live here.</li>
+                        <li><strong>Strict JSON contracts</strong> — <code>chat_json(..., expect="object")</code> enforces shape; mis-shaped LLM output is retried once before raising. The frontend never trusts list lengths or types directly.</li>
+                        <li><strong>Audit trail</strong> — every L2/L3/L4 mutation that <em>does</em> hit the store (i.e. patch approval) appends to the per-pool audit log with action / target / detail.</li>
+                        <li><strong>Patch tray as approval gate</strong> — L3's output and L4's pipeline both terminate here. Approvals re-validate against the current store (a patch goes <code>stale</code> if its target descriptor was already removed).</li>
+                    </ul>
+                </div>
+                <div lang="zh">
+                    <h2>5. AI 能力 (L0–L4)</h2>
+                    <p>OxySourcing 把 AI 能力组织成 5 个自治等级。等级越高自治程度越高，但 L0 之上的所有等级都共享同一条红线：<strong>未经显式人工审批，绝不修改生产 descriptors</strong>。L3 与 L4 的所有产物都汇入同一个审批入口 —— Patch Tray。</p>
+
+                    <h3>L0 —— 确定性召回</h3>
+                    <p>非 AI 基线。用配置好的后端（默认 <code>triton</code>，可选 <code>openai</code>，见 <code>app/embedder.py</code>）把 descriptor / test queries 向量化，召回时走 Vearch IVF-PQ 搜索：余弦相似度、可选下推过滤、按资源去重。请求路径上没有 LLM 介入。所有更高等级都是叠在 L0 之上，关闭 LLM 时也会回退到 L0。</p>
+
+                    <h3>L1 —— 单次生成型助手</h3>
+                    <p>用户主动触发的"一次提示 → 一次结果"型助手。它们不会自动落库；输出落到表单里供用户审核。</p>
+                    <ul>
+                        <li><strong>Generate Candidates（生成 candidates）</strong> —— <code>POST /api/resources/&#123;id&#125;/generate</code> 读取 <code>content + notes + 现有 descriptors/candidates</code>，返回 N 条候选短语。背后是版本化的 PromptStore 中的 <code>generate_candidates</code> prompt（<a href="/prompts.html">Prompts</a> 页面可看历史，可一键回滚）。</li>
+                        <li><strong>自动打标签</strong> —— <code>POST /api/ai/auto_tag</code> 根据资源正文建议 tag。完全是建议，由用户决定加不加。</li>
+                    </ul>
+                    <p><em>实现</em>：<code>app/llm_client.chat_json</code> 强制做 JSON schema 校验，缺字段或类型错误会被拒并重试一次后报错。这类流程是用户面向的、人工重试成本低，因此不做更深的重试。</p>
+
+                    <h3>L2 —— 单次起草 / 诊断</h3>
+                    <p>更大输入域、结构化输出的 helper：LLM 仍然每次请求只跑一次，但读入更多上下文、产出更复杂的工件。两个端点都是输入和当前 store 的纯函数 —— 不会写库。</p>
+
+                    <h4>L2.a —— AI 资源起草器</h4>
+                    <p><code>POST /api/ai/draft_resource</code> · 入口：<a href="/resources.html">Resources → ✨ Draft with AI</a>。</p>
+                    <p>输入：一句话 idea。端点会附带注入：当前 Pool 已有的资源<em>名称</em>（最多 80 个）以避免重名，以及 Pool 的<em>自定义字段 schema</em>，让 required 字段被填上合理初值。</p>
+                    <p>输出：完整的 <code>ResourceCreate</code> JSON（name / content / notes / descriptors / candidates / test_queries / tags / custom）。前端会直接把它塞进创建表单供用户审核保存。</p>
+                    <p><em>加固</em>：列表长度上限（12 条 descriptors、12 条 candidates、8 条 test queries、6 个 tags），字符串去空白，name 截断到 120，按小写去重。schema 里没有的 custom 字段会被丢弃。</p>
+
+                    <h4>L2.b —— AI 失败诊断</h4>
+                    <p><code>POST /api/ai/diagnose_failure</code> · 入口：<a href="/eval.html">Eval → 单条失败 case 的"✨ AI Diagnose"按钮</a>。</p>
+                    <p>输入：失败的 query、期望资源、Top-N 命中列表（resource_id、name、命中的 descriptor、分数、排名）以及期望资源的完整 descriptor 列表。</p>
+                    <p>输出：结构化诊断，包含 <code>verdict</code>（<code>below_threshold</code> / <code>intercepted_*</code> / <code>own_descriptor_too_low</code> 等）、自由文本 <code>summary</code>，以及两类 patch：</p>
+                    <ul>
+                        <li><code>add_descriptors_to_expected</code> —— LLM 认为应该补给期望资源的新 descriptor。</li>
+                        <li><code>remove_descriptors_from_intercepting</code> —— Top-N 中<em>其他</em>资源里被判定为"太抢戏"应当移除的 descriptor，每条带 <code>reason</code>。</li>
+                    </ul>
+                    <p><em>加固</em>：每条 <code>remove</code> 都会与展示给 LLM 的实际 Top-N 以及目标资源当下的 descriptor 列表逐一核对；指向不存在的资源或 descriptor 的建议会被默默丢弃（LLM 偶尔会幻觉出 id，提前过滤掉可以让 patch tray 保持干净）。</p>
+
+                    <h3>L3 —— 召回优化器 Agent（沙盒迭代）</h3>
+                    <p><code>POST /api/ai/optimize_recall</code>（SSE 流）· 入口：<a href="/eval.html">Eval → ✨ Optimize</a>。实现：<code>app/optimizer.py</code> + <code>app/optimizer_sandbox.py</code>。</p>
+                    <p>一个目标驱动的自治循环：<strong>诊断最差 case → 提议 patch → 在沙盒里模拟 → 重新评测 → 决定是否继续</strong>。当目标达到、达到最大迭代次数、或检测到无进展时停止。</p>
+                    <p>每轮迭代：</p>
+                    <ol>
+                        <li><strong>从最近一次模拟评测中挑出最差的 <code>targets_per_iter</code> 条 case</strong>（rank=None 优先，其次按 rank 倒序）。</li>
+                        <li>对每条 case 调用 L2.b 的 <em>diagnose_failure</em> prompt 拿 patch 建议。</li>
+                        <li>把 patch <strong>暂存</strong>到沙盒 <code>Overlay</code>（一个内存里的 <code>add_vecs</code> dict 加 <code>remove_set</code>，在打分时叠加到真实 store 上）。</li>
+                        <li>对沙盒重新跑评测。原来的 Top-K（过取到 50）会带上 overlay 重新打分；新增 descriptor 的向量编码一次后在整个 run 中复用。</li>
+                        <li>发出 <code>iteration_finished</code>，附带模拟 recall 增量。如果连续两轮 <code>delta &lt;= 0</code>，循环以 <code>no_progress</code> 结束。</li>
+                    </ol>
+                    <p><em>SSE 协议</em>：每个事件是单行 <code>data: &lt;json&gt;\n\n</code>。事件类型包括 <code>run_started</code>、<code>iteration_started</code>、<code>case_diagnosed</code>、<code>case_failed</code>、<code>patch_proposed</code>、<code>patch_skipped</code>、<code>iteration_finished</code>、<code>run_finished</code>、<code>error</code>。客户端可随时断开 —— 一个 watcher 任务每 0.5 秒轮询 <code>request.is_disconnected()</code>，优化器在迭代边界处检查标志位。</p>
+                    <p><em>沙盒折衷</em>（在 <code>optimizer_sandbox.py</code> 中明确写入）：</p>
+                    <ul>
+                        <li>模拟评测复用最初的 Top-K 缓存；<strong>remove</strong> 类操作可能在缓存 K 之外有更优结果时高估质量下降。通过把 K 过取到 50 来缓解。</li>
+                        <li><strong>add</strong> 使用即时编码的向量与已缓存的 query 向量做余弦，结果在浮点精度内是精确的。</li>
+                        <li>模拟 recall 的绝对值与真实评测可能漂移 ±1~3pp，但趋势方向正确。优化器只把模拟 delta 作为决策信号；真实 ground truth 来自用户审批后跑的真实评测。</li>
+                    </ul>
+                    <p><em>Patch tray</em>：run 结束时所有暂存 patch（带 run_id、action_type、目标资源、来源 case、verdict、reason）以 <code>status=pending</code> 写入 ES。生产数据完全没有变。用户在 Eval 页面审核；Approve 时每条 patch 都会针对<em>当前</em> store 重新校验（如果资源在此期间变了，状态会变成 <code>stale</code>），然后通过 <code>store.apply_patch</code> 应用。Reject 会把行标为 <code>rejected</code>；也可以通过 <code>DELETE /api/patch_tray?run_id=…</code> 整批丢弃一次 run。</p>
+                    <p><em>可调参数</em>：<code>goal_recall</code>、<code>goal_mrr</code>、<code>top_n</code>、<code>max_iterations</code>、<code>targets_per_iter</code>、<code>allow_remove</code>、<code>allow_promote</code>（把失败的 test queries 当作 candidates → descriptors 的提升路径处理）、<code>dry_run</code>（仅诊断+提议，不做模拟评测，不持久化）。</p>
+                    <p><em>审计</em>：每次 approve / reject / discard 都会按 Pool 维度追加到 audit 日志。</p>
+
+                    <h3>L4 —— 自动驾驶（KPI 监视、自触发）</h3>
+                    <p><code>app/autopilot.py</code> + <a href="#api-autopilot">API · Auto-pilot</a> 列出的端点。UI 入口：<a href="/pools.html">Pools → 🤖 Auto-pilot</a>。</p>
+                    <p>按 Pool 配置的 watcher：定期采集 KPI 快照，当 KPI 越过配置阈值时，自动启动 <strong>L3 优化器（dry-run）+ 可选的 Mine</strong>。产物仍然进 Patch Tray 等人审 —— 自动驾驶扩展的是"什么时候触发"，<em>没有</em>扩展"什么会上线"。</p>
+                    <p>由三个原语组合而成：</p>
+                    <ol>
+                        <li><code>snapshot_kpis(pool, config)</code> —— 跑评测计算 weighted recall@N 和 weighted FP-rate（FP 定义为：用户标注为 "no GT" 的 query 上 top-1 分数仍然很高）；跑 drift 估计器算出 test set 相对生产流量的 weighted-coverage。每次快照向 ES 写入一行。</li>
+                        <li><code>check_breaches(config, kpi_history)</code> —— 规则引擎。<em>任意</em>规则在 <code>breach_consecutive_n</code> 次连续快照中持续触发，才算越线。默认规则：<code>weighted_recall_at_n_below=0.85</code>、<code>weighted_fp_rate_above=0.15</code>、<code>drift_weighted_coverage_below=0.6</code>。"连续 N 次"门槛防止一次性噪声触发管线风暴。</li>
+                        <li><code>run_pipeline(pool, trigger)</code> —— Mining（可配 window_days、limit、use_llm）→ Optimizer dry-run（top_n、max_iterations、targets_per_iter、goal_recall）→ Tray。每个阶段都可独立开关。</li>
+                    </ol>
+                    <p><em>调度</em>：<code>app/main.py</code> 启动了一个后台任务，每 N 分钟为每个 <code>enabled=true</code> 的 Pool 调用一次 <code>tick(pool_id)</code>。<code>tick()</code> 是幂等的，每次自行决定是否快照、是否启动管线。</p>
+                    <p><em>安全边界</em>（继承自 L0–L3）：</p>
+                    <ul>
+                        <li><strong>默认关闭</strong>。<code>enabled=false</code> 是基础保险 —— 用户必须按 Pool 显式开启才会发生任何事。</li>
+                        <li><strong>始终 dry-run</strong>。管线永远不绕过 patch tray，审批仍是修改 descriptor 的唯一路径。</li>
+                        <li><strong>反射缓存</strong>。<code>min_pipeline_gap_min</code>（默认 6 小时）—— 最近跑过的话，无论越线多严重都不再启动新管线。</li>
+                        <li><strong>熔断器</strong>。<code>circuit_consecutive_failures</code>（默认 3）次连续失败 → 自动驾驶暂停 <code>circuit_cooldown_min</code>（默认 12 小时）并在 UI 弹出告警。</li>
+                        <li><strong>预算上限</strong>。沿用 L3 优化器的 <code>max_iterations</code> + <code>targets_per_iter</code> 上限；自动驾驶不会越权放大它们。</li>
+                    </ul>
+                    <p><em>可观测性</em>：<code>GET /api/autopilot/runs</code> 返回最近 K 次 run 的阶段级状态；<code>GET /api/autopilot/kpis</code> 返回快照历史，用于 Pools 弹窗里的小图；<code>GET /api/autopilot/brief</code> 返回最近 24 小时的简报，包含当前在越线状态的规则。</p>
+
+                    <h3>横切的基础设施</h3>
+                    <ul>
+                        <li><strong>版本化 PromptStore</strong>（<code>app/prompts.py</code>）—— 每次 LLM 调用都通过命名 prompt 解析，prompt 有版本历史、可回滚。<code>generate_candidates</code>、<code>draft_resource</code>、<code>diagnose_failure</code>、<code>mine_label_query</code> 都在这里。</li>
+                        <li><strong>严格 JSON 约束</strong> —— <code>chat_json(..., expect="object")</code> 强制结构；shape 不对会重试一次再抛错。前端永远不直接信任列表长度或类型。</li>
+                        <li><strong>审计追踪</strong> —— L2 / L3 / L4 任何<em>真正</em>命中 store 的变更（即 patch 审批）都会在 Pool 维度的 audit 日志里追加 action / target / detail。</li>
+                        <li><strong>Patch Tray 作为审批闸口</strong> —— L3 的输出与 L4 的管线最终都汇入这里。审批时会针对当前 store 重新校验（目标 descriptor 已被删除时 patch 会变成 <code>stale</code>）。</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="governance">
+                <div lang="en">
+                    <h2>6. Approvals &amp; Governance</h2>
+                    <p>OxySourcing's hard rule is "<strong>no AI change to production data without an explicit human approval</strong>". This section explains how that gate works end-to-end.</p>
+
+                    <h3>The patch tray</h3>
+                    <p>Whenever the L3 Optimizer or L4 Auto-pilot proposes a change to a descriptor or a test_query, the proposal is persisted as a row in the <strong>patch tray</strong> (ES index <code>{prefix}_patch_tray</code>) with <code>status=pending</code>. Each row carries:</p>
+                    <ul>
+                        <li><code>action</code> — what would happen (<code>add_descriptors</code>, <code>remove_descriptor</code>, <code>promote_test_query</code>) plus the resource id / descriptor text / reason</li>
+                        <li><code>case_query</code> + <code>verdict</code> — the diagnose context that produced this proposal</li>
+                        <li><code>run_id</code> — the optimizer run that proposed it (so you can approve / discard a whole run at once)</li>
+                        <li><code>requested_by</code> — the user who started the run</li>
+                        <li><code>approved_by</code> + <code>decision_note</code> — set when a human acts on it</li>
+                    </ul>
+                    <p>Approvals are <strong>re-validated against the current store</strong> at apply time. If the target descriptor was removed in the meantime, the patch is marked <code>stale</code> instead of being silently applied to a moved target.</p>
+
+                    <h3>Two approval surfaces</h3>
+                    <p>The same data is accessible from two places, by design:</p>
+                    <ul>
+                        <li><strong>Eval page → Patch Tray</strong> (single-pool, inline) — the "I just ran Optimize, let me batch-approve here" flow.</li>
+                        <li><strong>Approvals page</strong> (cross-pool, dedicated) — the "what's waiting for me as a reviewer?" flow. Top-of-page summary card with total pending + per-pool breakdown, filters by pool and by requester. The nav badge (red dot on the More ▾ button) shows your global pending count.</li>
+                    </ul>
+
+                    <h3>User attribution</h3>
+                    <p>The 👤 username chip in the nav writes to <code>localStorage.oxysourcing_user</code>. Every API call attaches it as the <code>X-OxySourcing-User</code> header (server-side it's percent-decoded so non-ASCII names like "张三" round-trip cleanly). The middleware stores it in a request-scoped <code>ContextVar</code> so the audit / patch helpers can pick it up implicitly without threading the request object through every call. <strong>It's attribution, not auth</strong>: anyone can change their own name. Use it like git's <code>user.name</code>; layer real auth on top later if you need it.</p>
+
+                    <h3>Promote (cross-environment publish)</h3>
+                    <p>The Promote page is <code>/api/pools/diff</code> + <code>/api/pools/promote</code> behind a UI. The diff matches resources by <code>id</code> and reports field-level changes for descriptors / candidates / test_queries (added/removed sets) plus full value swap for name / content / notes / tags / custom. Promote applies whichever rows the user ticks; custom-field values whose key isn't in the target pool's schema are dropped silently. Each promoted row appends an audit entry tagged <code>promote_create</code> / <code>promote_update</code> / <code>promote_delete</code>.</p>
+
+                    <h3>Audit log</h3>
+                    <p>Every store mutation that's user-visible — create / update / delete resource, batch tag, run eval, approve / reject / discard patch, promote, autopilot config change, autopilot circuit break, webhook test — appends a row to the audit index (<code>{prefix}_audit_log</code>). Rows carry the <code>actor</code>. The Audit page shows a per-day timeline, filterable by action and pool.</p>
+                </div>
+                <div lang="zh">
+                    <h2>6. 审批 &amp; 治理</h2>
+                    <p>OxySourcing 的硬规则是"<strong>未经人工显式审批，AI 不得修改生产数据</strong>"。本节讲清这道闸门端到端怎么工作。</p>
+
+                    <h3>Patch Tray</h3>
+                    <p>L3 召回优化器或 L4 自动驾驶提议任何 descriptor 或 test_query 变更，提议都会以 <code>status=pending</code> 落到 <strong>patch tray</strong>（ES 索引 <code>{prefix}_patch_tray</code>）。每行包含：</p>
+                    <ul>
+                        <li><code>action</code> —— 具体动作（<code>add_descriptors</code> / <code>remove_descriptor</code> / <code>promote_test_query</code>）以及目标资源 id / descriptor 文本 / 原因</li>
+                        <li><code>case_query</code> + <code>verdict</code> —— 产出该提议时的诊断上下文</li>
+                        <li><code>run_id</code> —— 来源的优化器 run（方便整批审批 / 整批丢弃）</li>
+                        <li><code>requested_by</code> —— 发起 run 的用户</li>
+                        <li><code>approved_by</code> + <code>decision_note</code> —— 审批时写入</li>
+                    </ul>
+                    <p>审批应用前会<strong>针对当前 store 重新校验</strong>。若目标 descriptor 在此期间已被删除，patch 会被标为 <code>stale</code>，而不是默默应用到已经变了的对象上。</p>
+
+                    <h3>两个审批入口</h3>
+                    <p>同一份数据有两种入口（刻意为之）：</p>
+                    <ul>
+                        <li><strong>Eval 页面 → Patch Tray</strong>（单 Pool，内嵌）—— "我刚跑完 Optimize，就地批量审批"。</li>
+                        <li><strong>Approvals 页面</strong>（跨 Pool，独立）—— "作为审批人，我有什么待办？"。顶部汇总卡片：全局待审数 + 按 Pool 拆分；可按 Pool / 发起人过滤。导航栏徽章（More ▾ 红点）显示全局待审数。</li>
+                    </ul>
+
+                    <h3>用户归属</h3>
+                    <p>导航栏 👤 用户名按钮写到 <code>localStorage.oxysourcing_user</code>。每次 API 调用都加上 <code>X-OxySourcing-User</code> header（中文用户名服务端会做 percent 解码，"张三" 这种名字也能完整回传）。中间件将它存入请求作用域的 <code>ContextVar</code>，审计 / patch 辅助函数无需层层传 request 即可读取。<strong>仅做归属，不是鉴权</strong>：谁都能改自己的名字。可以理解为类似 git 的 <code>user.name</code>，后续再叠加真鉴权层。</p>
+
+                    <h3>Promote（跨环境发布）</h3>
+                    <p>Promote 页面背后是 <code>/api/pools/diff</code> + <code>/api/pools/promote</code>。diff 按 <code>id</code> 匹配资源，对 descriptors / candidates / test_queries 报告字段级 added/removed，对 name / content / notes / tags / custom 做整值替换。promote 仅应用用户勾选的行；源 Pool 的自定义字段在目标 Pool schema 中没有的会被丢弃。每条 promote 写一行审计日志，action 为 <code>promote_create</code> / <code>promote_update</code> / <code>promote_delete</code>。</p>
+
+                    <h3>审计日志</h3>
+                    <p>所有用户可见的 store 变更 —— 创建 / 更新 / 删除资源、批量打标、运行 eval、批准 / 拒绝 / 丢弃 patch、promote、autopilot 配置变更、autopilot 熔断、webhook 测试 —— 都会在审计索引（<code>{prefix}_audit_log</code>）追加一行，带 <code>actor</code>。Audit 页面以"按天"分组展示，可按 action 和 Pool 过滤。</p>
+                </div>
+            </section>
+
+            <section id="observability">
+                <div lang="en">
+                    <h2>7. Observability &amp; Alerting</h2>
+                    <p>OxySourcing instruments three layers: production traffic (recall calls), AI features (LLM call telemetry), and the autopilot loop (KPI snapshots). Each has a UI surface and an outbound webhook channel.</p>
+
+                    <h3>Production traffic — Insights → Production</h3>
+                    <p>Reads from the recall history index. Surfaces total / QPS / latency p50/p95/p99, top-1 score histogram, time-bucketed volume, and a low-confidence queue (queries with top-1 score below a threshold). Two refinements vs the original flat view:</p>
+                    <ul>
+                        <li><strong>Filter by endpoint</strong> — the same metrics restricted to a single named recall endpoint, so you can see "the CN-only endpoint regressed but the global numbers look fine". A horizontal "by endpoint" bar above shows traffic distribution; clicking a bar drills into that endpoint.</li>
+                        <li><strong>Clustered low-confidence queue</strong> — instead of 100 flat rows, queries are grouped by cosine similarity. Each cluster shows the rep query, member count, average top-1 score, the resource that was top-1 most often (when ≥ 60% agreement) and a one-click <strong>"+ Test query → that resource"</strong> action. Falls back to "Draft new resource" when no resource consistently won.</li>
+                    </ul>
+
+                    <h3>Coverage gaps — Insights → Coverage Gaps</h3>
+                    <p>Same clustering machinery <code>app/mine.py</code> uses, but reframed as "high-frequency production query clusters that no resource currently covers". Each gap is a candidate for a new Tool / Skill / Sub-Agent. The "✨ Draft new resource" button pre-fills the AI Drafter from the cluster's spec. Result is cached in-process for 5 minutes; "↻ Refresh" bypasses the cache.</p>
+
+                    <h3>Eval regression banner</h3>
+                    <p><code>GET /api/eval_history/regression_check</code> compares the latest two saved eval snapshots and returns <code>regressed: true</code> if weighted recall dropped, or weighted FP-rate jumped, by more than the configured threshold. The Eval page polls this on mount, after every run, and after patch tray approvals. When triggered, a banner appears above the metrics with one-click "Compare runs" that drops you into compare mode pre-populated with the regression's two ids.</p>
+
+                    <h3>LLM Usage dashboard</h3>
+                    <p>Every <code>chat()</code> / <code>chat_json()</code> call goes through <code>app/llm_client.py</code>, which records a row in the <code>{prefix}_llm_calls</code> index: <code>ts, model, prompt_id, caller, pool_id, prompt_tokens, completion_tokens, cost_usd, latency_ms, ok, error</code>. The Usage page rolls these up:</p>
+                    <ul>
+                        <li>KPI cards — total calls, total tokens (with input/output split), total cost, avg latency.</li>
+                        <li>Daily stacked bar chart — input vs output tokens with a call-count line overlay.</li>
+                        <li>Per-prompt breakdown table — sortable by total tokens, drill-downs by prompt id.</li>
+                    </ul>
+                    <p>Cost computation uses <code>llm.cost_per_1k_input</code> / <code>cost_per_1k_output</code> from <code>config.json</code>. Self-hosted deployments leave them at 0 and ignore the cost column.</p>
+
+                    <h3>Auto-pilot status pill (Pools page)</h3>
+                    <p>Each pool card calls <code>GET /api/pools/{id}/autopilot/status</code> and renders a status pill: 🟢 healthy / 🟡 N breach / 🔴 paused (circuit broken), plus relative last-tick timestamp and a separate <strong>pending patches</strong> chip linking to <code>/approvals.html?pool_id=…</code>. Disabled pools show no pill (deliberate, keeps the cards clean for the typical "haven't opted in yet" case).</p>
+
+                    <h3>Outbound webhooks</h3>
+                    <p>Configured per-pool from the Auto-pilot modal. Format choices: <strong>Generic JSON</strong>, <strong>Slack</strong> incoming webhook, <strong>Lark / 飞书</strong> bot, <strong>DingTalk</strong> bot. Each format has a custom envelope shape — see <code>app/notifications.py</code>'s <code>_shape_payload</code>. Events that fire:</p>
+                    <ul>
+                        <li><code>breach</code> — fires before the autopilot pipeline, regardless of whether the pipeline runs (so receivers see breach + suppressed-due-to-recent-run).</li>
+                        <li><code>pipeline_succeeded</code> / <code>pipeline_finished</code> — at end of pipeline.</li>
+                        <li><code>auto_eval_completed</code> — when the post-approval auto-eval finishes (see below).</li>
+                        <li><code>circuit_broken</code> — when the circuit-breaker trips after consecutive failures.</li>
+                        <li><code>test</code> — emitted only by the modal's "Test" button so users can verify a URL without waiting for a real breach.</li>
+                    </ul>
+                    <p>Webhook delivery is best-effort, 8s timeout, no retries. Failures are swallowed and audit-logged. Each delivery surfaces an <code>autopilot_webhook_ok</code> / <code>autopilot_webhook_fail</code> audit row so you can see in the Audit page who got what.</p>
+
+                    <h3>Auto-eval after approval</h3>
+                    <p>Per-pool flag in the Auto-pilot modal: <em>"Run an eval automatically after every patch approval (audits the recall delta)"</em>. When on, a successful patch approval batch kicks off a background eval thread, persists the result as a new history snapshot (note prefixed with "Auto-eval after N approved patch(es) by @user"), and audits the recall delta vs the prior snapshot. The Eval page polls regression_check at 5s and 30s after approval so the banner surfaces without a manual reload. Webhook listeners get an <code>auto_eval_completed</code> event with the delta. Closes the "approved a stack of patches and forgot to retest" failure mode.</p>
+                </div>
+                <div lang="zh">
+                    <h2>7. 可观测 &amp; 告警</h2>
+                    <p>OxySourcing 在三个层面做了埋点：生产流量（召回调用）、AI 能力（LLM 调用遥测）、自动驾驶（KPI 快照）。每一层都有 UI 入口和外发 webhook 通道。</p>
+
+                    <h3>生产流量 —— Insights → Production</h3>
+                    <p>读取召回历史索引。提供 总数 / QPS / 延迟 p50/p95/p99、top-1 分数直方图、时间分桶柱状图、低置信度队列（top-1 分数低于阈值的 query）。相比最初的平铺视图，新增两点：</p>
+                    <ul>
+                        <li><strong>按 endpoint 过滤</strong> —— 所有指标可以限定到单个命名召回 endpoint，方便看出"CN-only endpoint 退化了，但全局数字看不出来"。顶部还有一个"按 endpoint"的水平柱状图展示流量分布，点柱子直接下钻到该 endpoint。</li>
+                        <li><strong>低置信度聚类视图</strong> —— 不再是 100 条平铺，而是按余弦相似度聚类。每个聚类显示 rep query、成员数、平均 top-1 分数；当某个资源在 ≥ 60% 成员里都是 top-1 时，会给出推荐目标和一键 <strong>"+ Test query → 推荐资源"</strong>沉淀按钮。无明显共识时改为"起草新资源"。</li>
+                    </ul>
+
+                    <h3>覆盖缺口 —— Insights → Coverage Gaps</h3>
+                    <p>复用 <code>app/mine.py</code> 的聚类机制，从另一个角度看："在生产流量里高频出现、但当前没有任何资源覆盖的 query 聚类"。每个缺口都是一个潜在的新 Tool / Skill / Sub-Agent。"✨ 起草新资源"按钮自动把聚类内容传给 AI 起草器。结果在进程内缓存 5 分钟，"↻ 刷新"会绕过缓存。</p>
+
+                    <h3>Eval 退化 banner</h3>
+                    <p><code>GET /api/eval_history/regression_check</code> 比较最近两次保存的 eval 快照，如果加权 recall 下降或加权 FP-rate 上升超过阈值，就返回 <code>regressed: true</code>。Eval 页面在挂载时、每次跑完 eval 后、以及 patch 审批后都会轮询这个端点。命中时页面顶部出现告警 banner，带一键"查看对比"按钮 —— 直接进入对比模式，自动勾选两次的快照。</p>
+
+                    <h3>LLM 用量仪表盘</h3>
+                    <p>所有 <code>chat()</code> / <code>chat_json()</code> 调用都走 <code>app/llm_client.py</code>，每次调用在 <code>{prefix}_llm_calls</code> 索引里写一行：<code>ts, model, prompt_id, caller, pool_id, prompt_tokens, completion_tokens, cost_usd, latency_ms, ok, error</code>。Usage 页面汇总：</p>
+                    <ul>
+                        <li>KPI 卡片 —— 总调用次数、总 token 数（输入 / 输出拆分）、总成本、平均延迟。</li>
+                        <li>每日堆叠柱状图 —— 输入 vs 输出 token，叠加调用次数折线。</li>
+                        <li>按 prompt 拆分的明细表 —— 可按总 token 排序，下钻到具体 prompt id。</li>
+                    </ul>
+                    <p>成本基于 <code>config.json</code> 的 <code>llm.cost_per_1k_input</code> / <code>cost_per_1k_output</code>。自部署场景默认是 0，可以忽略成本列。</p>
+
+                    <h3>自动驾驶状态徽章（Pools 页面）</h3>
+                    <p>每张 Pool 卡片调用 <code>GET /api/pools/{id}/autopilot/status</code>，渲染状态徽章：🟢 健康 / 🟡 N 项越线 / 🔴 已暂停（熔断），带相对时间的最近 tick 时间戳；旁边还有独立的<strong>待审 patch</strong> chip，点击跳转到 <code>/approvals.html?pool_id=…</code>。未启用 Auto-pilot 的 Pool 不显示徽章（刻意设计，多数情况下未启用就不打扰）。</p>
+
+                    <h3>外发 Webhook</h3>
+                    <p>按 Pool 在 Auto-pilot 弹窗里配置。格式可选：<strong>通用 JSON</strong>、<strong>Slack</strong> incoming webhook、<strong>飞书</strong>自定义机器人、<strong>钉钉</strong>自定义机器人。每种格式有自己的 envelope 形状 —— 见 <code>app/notifications.py</code> 的 <code>_shape_payload</code>。会触发的事件：</p>
+                    <ul>
+                        <li><code>breach</code> —— 在 autopilot 管线启动前触发，无论管线是否真的会跑（这样接收方既能看到 breach，也能看到"被 min-gap 挡了所以这次没跑"）。</li>
+                        <li><code>pipeline_succeeded</code> / <code>pipeline_finished</code> —— 管线结束时触发。</li>
+                        <li><code>auto_eval_completed</code> —— 审批后自动 eval 完成时触发（见下）。</li>
+                        <li><code>circuit_broken</code> —— 连续失败触发熔断器时。</li>
+                        <li><code>test</code> —— 仅由弹窗里的"测试"按钮触发，方便用户在等真实 breach 之前先验证 URL。</li>
+                    </ul>
+                    <p>Webhook 投递是尽力交付：8 秒超时、不重试。失败被吞掉并写审计日志。每条投递都会写一行 <code>autopilot_webhook_ok</code> / <code>autopilot_webhook_fail</code> 审计 —— 在 Audit 页面可以看到谁收到了什么。</p>
+
+                    <h3>审批后自动 eval</h3>
+                    <p>Auto-pilot 弹窗里的开关：<em>"patch 审批后自动跑一次 eval（在审计日志里记录 recall 变化）"</em>。开启后，patch 审批批量成功后会启动后台 eval 线程，把结果保存为新的历史快照（备注前缀 "Auto-eval after N approved patch(es) by @user"），并把和上一次快照的 recall delta 写入审计日志。Eval 页面在审批后 5s 和 30s 会再轮询 regression_check，banner 自动出现，无需手动刷新。订阅了 webhook 的接收方会收到 <code>auto_eval_completed</code> 事件，附带 delta。这把"批了一堆 patch 之后忘了重测"这条最常见的失误堵掉。</p>
+                </div>
+            </section>
+
+            <section id="hygiene">
+                <div lang="en">
+                    <h2>8. Data Hygiene</h2>
+                    <p>Three lightweight tools for keeping the resource set healthy as it grows:</p>
+
+                    <h3>Stale resources</h3>
+                    <p><code>GET /api/resources/stale?days=30</code> walks the recall history and returns resources that didn't appear as a top-K hit in the window. Sorted oldest-or-never first ("most likely abandoned"). Two surfaces:</p>
+                    <ul>
+                        <li><strong>Resources page</strong> — a yellow banner above the list when the count is non-zero, plus a 🕒 Stale-only filter toggle.</li>
+                        <li><strong>Approvals page</strong> — a "Stale resources" section per pool with a "Delete" button per row (calls the existing DELETE endpoint, audit-logged).</li>
+                    </ul>
+
+                    <h3>Low-yield descriptor pruning</h3>
+                    <p>Each Resource carries a <code>descriptor_recall_counts</code> map updated every time recall hits the resource. In Resources Detail mode, when a resource has &gt; 8 descriptors AND at least one has zero hits AND at least one has &gt; 0 hits (so we know recall has actually been touching this resource), a hint appears above the descriptor list:</p>
+                    <p><em>"💡 Suggestion: 5 of 12 descriptors have never matched a query in production. Consider removing the unused ones."</em></p>
+                    <p>Two actions: <strong>Highlight zero-recall</strong> flashes the matching rows, <strong>Remove all zero-recall</strong> drops them from the editing draft (won't go below 1) — user still has to click Save.</p>
+
+                    <h3>Cross-resource hygiene — Scan</h3>
+                    <p>Existing feature, kept for completeness. Finds duplicate / conflicting / similar descriptors across <em>different</em> resources. Common cause: two resources accidentally share a near-duplicate descriptor and steal each other's queries. One-click resolutions per row.</p>
+                </div>
+                <div lang="zh">
+                    <h2>8. 数据卫生</h2>
+                    <p>三个轻量工具，帮助资源集随时间保持健康：</p>
+
+                    <h3>陈旧资源（Stale）</h3>
+                    <p><code>GET /api/resources/stale?days=30</code> 扫描召回历史，返回该窗口内没有出现在任何 top-K 命中里的资源。按"最早 / 从未"排序，最可能已废弃的排前面。两个入口：</p>
+                    <ul>
+                        <li><strong>Resources 页面</strong> —— 数量大于 0 时列表上方出现黄色 banner，配合 🕒 仅看陈旧切换按钮。</li>
+                        <li><strong>Approvals 页面</strong> —— 按 Pool 分组的"陈旧资源"段落，每行带"删除"按钮（调用现有的 DELETE 端点，审计日志记录）。</li>
+                    </ul>
+
+                    <h3>零召回 descriptor 清理</h3>
+                    <p>每个 Resource 自带一个 <code>descriptor_recall_counts</code> 计数表，每次召回命中时更新。在 Resources Detail 模式下，当一个资源 descriptor 数 &gt; 8 且至少有一条计数为 0、至少一条计数 &gt; 0 时（说明召回确实在该资源上发生过），descriptor 列表上方出现提示：</p>
+                    <p><em>"💡 提示：12 个 descriptors 中有 5 个在生产环境中从未命中过 query。建议清理。"</em></p>
+                    <p>两个动作：<strong>高亮零召回</strong>（让匹配行闪烁）、<strong>一键清理零召回</strong>（从草稿中删除，至少保留 1 条）—— 用户仍需点 Save 保存。</p>
+
+                    <h3>跨资源清洁度 —— Scan</h3>
+                    <p>已有功能，保留作完整说明。在<em>不同资源</em>之间查找重复 / 冲突 / 相似的 descriptor。常见成因：两个资源不小心共用了几乎相同的 descriptor，互相抢 query。每行带一键处置按钮。</p>
+                </div>
+            </section>
+
+            <section id="debugging">
+                <div lang="en">
+                    <h2>9. Debugging Tools</h2>
+                    <p>Tools for answering "why didn't this query route the way I expected?" and "what changed between two queries that should be equivalent?".</p>
+
+                    <h3>Why this rank? (Recall page)</h3>
+                    <p>Each result card on the Recall page has a <strong>▾ Why this rank?</strong> button. Click it to expand a per-descriptor cosine breakdown for the matched resource: every descriptor scored against the query, sorted high → low, with the matched descriptor flagged and a colored bar background (green/orange/red around a 0.5 threshold). Lets you see exactly which descriptor scored too low, which is "almost there", and which one actually fired.</p>
+                    <p>Backend: <code>POST /api/recall/explain</code> with <code>{queries: [q], resource_ids: [rid]}</code>. The endpoint encodes the query once, normalizes for cosine, and matmuls against every descriptor of the requested resources. Defensive normalization on both sides since Triton vs OpenAI embedders behave differently in shape.</p>
+
+                    <h3>Compare two queries (Recall page)</h3>
+                    <p>The <strong>⇆ Compare two</strong> button next to "Recall" opens a modal: enter two queries, get a side-by-side table showing top-K hits for each, with Δ deltas in a third column. Each row has an "Explain" button that expands a per-descriptor sub-table (every descriptor of that resource, scored against both queries). Useful for "<code>book flight</code> works but <code>book me a flight</code> doesn't" — see exactly which descriptor moved.</p>
+                    <p>Same backend: <code>POST /api/recall/explain</code> with two queries, no <code>resource_ids</code>. Server returns each query's top-K plus the per-descriptor breakdown for the union of resources in either top-K.</p>
+
+                    <h3>Eval breakdown — by segment</h3>
+                    <p>The Eval page's <strong>By segment</strong> tab calls <code>GET /api/eval_history/{eval_id}/breakdown?group_by=tag|resource_id|name|custom.&lt;key&gt;</code>. List-valued fields fan out (a resource tagged <code>["cn", "priority"]</code> increments both buckets). Per-segment columns: recall@N (with a colored bar background), weighted recall, pass/total, weighted total, and the worst-rank failure case with the intercepting resource name. Sorted worst-recall first so hot spots float to the top.</p>
+
+                    <h3>Eval failure clustering</h3>
+                    <p>The Eval page's <strong>✨ Cluster failures</strong> tab calls <code>POST /api/eval_history/{eval_id}/cluster_failures?mode=...</code> with two grouping strategies:</p>
+                    <ul>
+                        <li><code>intercepting_resource</code> (cheap, no embedder calls) — group by the resource that won top-1 over the expected one. "5 cases stolen by <code>search_hotels</code>" usually means one greedy descriptor.</li>
+                        <li><code>query_similarity</code> (cosine clustering) — paraphrases of the same intent. "All these are paraphrases of 'cancel my booking'" usually means the expected resource is missing one phrasing.</li>
+                    </ul>
+                    <p>Each cluster card shows the cluster header, "Should be:" badges (the top expected resources), and per-member rows with rank + query + per-case Replay link.</p>
+
+                    <h3>Why? (per-failed-case, Eval page)</h3>
+                    <p>The "Why?" button on each failed case is the original (non-AI) version of the same idea — pure heuristic interpretation of who intercepted the query. The "✨ AI Diagnose" button next to it is the LLM-powered L2 version that proposes concrete patches. Both are kept; pick based on whether you want a fast read or a structured suggestion.</p>
+                </div>
+                <div lang="zh">
+                    <h2>9. 排错工具</h2>
+                    <p>用于回答"为什么这条 query 没路由到预期的位置？"和"两条本该等价的 query 之间发生了什么？"。</p>
+
+                    <h3>为什么是这个排名？（Recall 页面）</h3>
+                    <p>Recall 页面每条结果卡片都有 <strong>▾ 为什么是这个排名？</strong>按钮。点开展开该资源每条 descriptor 与 query 的余弦相似度（高 → 低），matched descriptor 高亮，分数条背景按 0.5 阈值染色（绿 / 橙 / 红）。一眼看出哪条 descriptor 分数太低、哪条差一点、哪条实际命中。</p>
+                    <p>后端：<code>POST /api/recall/explain</code>，传 <code>{queries: [q], resource_ids: [rid]}</code>。端点对 query 一次性编码、做归一化、对目标资源的所有 descriptor 做 matmul。两边都做防御性归一化（Triton 和 OpenAI 嵌入器的输出形状不同）。</p>
+
+                    <h3>双 Query 对比（Recall 页面）</h3>
+                    <p>Recall 页面"召回"按钮旁的 <strong>⇆ 双 Query 对比</strong>按钮打开弹窗：填两条 query，看左右 top-K 命中表，第三列是 Δ。每行带"展开"按钮，展开后是该资源每条 descriptor 对两条 query 的得分对比。常见场景：「book flight」命中正确，但「book me a flight」没命中 —— 一眼看出是哪条 descriptor 拉低了分数。</p>
+                    <p>后端同一个：<code>POST /api/recall/explain</code>，传两条 query，不传 <code>resource_ids</code>。服务端返回每条 query 的 top-K，以及"两个 top-K 的并集"对应资源的 descriptor 拆解。</p>
+
+                    <h3>Eval 分段（By segment）</h3>
+                    <p>Eval 页面的<strong>分段</strong> tab 调用 <code>GET /api/eval_history/{eval_id}/breakdown?group_by=tag|resource_id|name|custom.&lt;key&gt;</code>。列表值字段会展开（一个 tag 为 <code>["cn", "priority"]</code> 的资源同时进两个桶）。每段列：recall@N（带颜色背景条）、加权 recall、通过 / 总数、加权总数、最差排名的 case 及其截胡资源名。按最差 recall 排序，问题段落浮到最上。</p>
+
+                    <h3>Eval 失败聚类</h3>
+                    <p>Eval 页面的<strong>✨ 失败聚类</strong> tab 调用 <code>POST /api/eval_history/{eval_id}/cluster_failures?mode=...</code>，提供两种聚类策略：</p>
+                    <ul>
+                        <li><code>intercepting_resource</code>（便宜、无嵌入器调用）—— 按抢到 top-1 的资源分组。"5 个 case 被 <code>search_hotels</code> 抢走" 通常意味着某条 descriptor 太贪心。</li>
+                        <li><code>query_similarity</code>（余弦聚类）—— 同一意图的不同表述。"这些都是'cancel my booking'的同义说法"通常意味着目标资源少了某种表述。</li>
+                    </ul>
+                    <p>每个聚类卡片显示聚类标题、"应路由到："徽章（最常出现的目标资源），以及成员行（rank + query + 单条重放链接）。</p>
+
+                    <h3>Why?（单条失败 case，Eval 页面）</h3>
+                    <p>每条失败 case 上的"Why?"按钮是同一思路的早期纯启发式版本 —— 直接解释谁截胡了 query。旁边的"✨ AI Diagnose"是 LLM 驱动的 L2 版本，会给出具体可应用的 patch 提议。两个都保留：想快读用前者，想要结构化建议用后者。</p>
+                </div>
+            </section>
+
+            <section id="filter-expr">
+                <div lang="en">
+                    <h2>10. Filter Expressions</h2>
+                    <p>Endpoints (and ad-hoc <code>filter_expression</code> on a recall call) use a small Python-like expression language. The expression is evaluated against each candidate resource at recall time.</p>
+                    <h3>Identifiers available</h3>
+                    <ul>
+                        <li><strong>Built-ins</strong>: <code>tags</code>, <code>name</code>, <code>content</code>, <code>notes</code>, <code>recall_count</code>, <code>descriptors</code>, <code>test_queries</code>, <code>candidates</code></li>
+                        <li><strong>Custom fields</strong>: any <code>key</code> declared on the pool (e.g. <code>region</code>, <code>priority</code>)</li>
+                    </ul>
+                    <h3>Operators</h3>
+                    <p><code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>and</code>, <code>or</code>, <code>not</code>, <code>in</code>, <code>not in</code>. Helpers: <code>len(x)</code>, <code>lower(s)</code>, <code>upper(s)</code>, <code>startswith(s, prefix)</code>, <code>endswith(s, suffix)</code>, <code>contains(s, sub)</code>.</p>
+                    <h3>Runtime parameters</h3>
+                    <p>Use <code>{{name}}</code> to inject values from the call's <code>params</code> dict:</p>
+                    <pre class="help-code"><code>recall_type == {{value}} and 'public' in tags</code></pre>
+                    <p>At call time, pass <code>params</code> on <code>POST /api/recall</code>:</p>
+                    <pre class="help-code"><code>{
+  "query": "...",
+  "top_k": 5,
+  "params": { "value": "search" }
+}</code></pre>
+                    <p>String values are repr'd, numbers / bools pass through, lists become list literals. Pass an array param to power <code>field in {{var}}</code>.</p>
+                    <h3>Pushdown vs post-filter</h3>
+                    <p>The validator reports whether your expression can be <strong>pushed down</strong> to Vearch's native filter DSL (fast) or must run as a <strong>Python post-filter</strong> over recall results (functionally identical, slower on huge pools because it has to over-fetch). Conditions on custom fields with <code>==</code>, <code>!=</code>, range comparisons, and <code>in [literal-list]</code> push down. Helper-function calls (<code>contains(...)</code> etc.) post-filter.</p>
+                </div>
+                <div lang="zh">
+                    <h2>10. 过滤表达式</h2>
+                    <p>Endpoint（以及召回调用中临时传的 <code>filter_expression</code>）使用一种小型类 Python 表达式语言，召回时对每个候选资源逐条求值。</p>
+                    <h3>可用标识符</h3>
+                    <ul>
+                        <li><strong>内置</strong>：<code>tags</code>、<code>name</code>、<code>content</code>、<code>notes</code>、<code>recall_count</code>、<code>descriptors</code>、<code>test_queries</code>、<code>candidates</code></li>
+                        <li><strong>自定义字段</strong>：当前 Pool 声明的任意 <code>key</code>（如 <code>region</code>、<code>priority</code>）</li>
+                    </ul>
+                    <h3>运算符</h3>
+                    <p><code>==</code>、<code>!=</code>、<code>&lt;</code>、<code>&lt;=</code>、<code>&gt;</code>、<code>&gt;=</code>、<code>and</code>、<code>or</code>、<code>not</code>、<code>in</code>、<code>not in</code>。辅助函数：<code>len(x)</code>、<code>lower(s)</code>、<code>upper(s)</code>、<code>startswith(s, prefix)</code>、<code>endswith(s, suffix)</code>、<code>contains(s, sub)</code>。</p>
+                    <h3>运行时参数</h3>
+                    <p>用 <code>{{name}}</code> 引用调用方传入的 <code>params</code>：</p>
+                    <pre class="help-code"><code>recall_type == {{value}} and 'public' in tags</code></pre>
+                    <p>调用 <code>POST /api/recall</code> 时把 <code>params</code> 一起传：</p>
+                    <pre class="help-code"><code>{
+  "query": "...",
+  "top_k": 5,
+  "params": { "value": "search" }
+}</code></pre>
+                    <p>字符串会被 repr，数字 / bool 直接透传，列表变成列表字面量。传一个数组参数即可支持 <code>field in {{var}}</code>。</p>
+                    <h3>下推 vs Post-filter</h3>
+                    <p>校验器会告诉你表达式能否被<strong>下推</strong>到 Vearch 原生过滤 DSL（快），或只能走 <strong>Python post-filter</strong>（功能等价，但大 pool 上慢一些 —— 它必须先多召回再过滤）。针对自定义字段的 <code>==</code>、<code>!=</code>、范围比较，以及 <code>in [字面量列表]</code> 都可以下推；辅助函数调用（<code>contains(...)</code> 等）走 post-filter。</p>
+                </div>
+            </section>
+
+            <section id="api-pools">
+                <div lang="en">
+                    <h2>11. API · Pools</h2>
+                    <p class="help-api-note">All resource / recall / eval APIs require <code>?pool_id=&lt;uuid&gt;</code> as a query parameter unless noted.</p>
+                    <table class="help-api-table">
+                        <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td>POST</td><td><code>/api/pools</code></td><td>Create a new pool. Body: <code>PoolCreate</code> (name, vector_backend, embedding_backend, embedding_model, custom_fields). The custom-fields schema is locked at creation.</td></tr>
+                            <tr><td>GET</td><td><code>/api/pools</code></td><td>List all pools.</td></tr>
+                            <tr><td>GET</td><td><code>/api/pools/{pool_id}/stats</code></td><td>Per-pool counts: resources, vectors, descriptors, test queries, candidates.</td></tr>
+                            <tr><td>GET</td><td><code>/api/pools/{pool_id}/health</code></td><td>Backend reachability check (vector + embedding + metadata stores).</td></tr>
+                            <tr><td>GET</td><td><code>/api/pools/{pool_id}/storage</code></td><td>Storage breakdown: Vearch space size, ES index sizes per index.</td></tr>
+                            <tr><td>GET</td><td><code>/api/pools/{pool_id}/vectors</code></td><td>Paginated raw vectors of the pool. Useful for debugging.</td></tr>
+                            <tr><td>DELETE</td><td><code>/api/pools/{pool_id}</code></td><td>Delete a pool and all its data.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div lang="zh">
+                    <h2>11. 接口 · Pools</h2>
+                    <p class="help-api-note">除特别说明外，所有资源 / 召回 / 评估接口都需要带 <code>?pool_id=&lt;uuid&gt;</code> 查询参数。</p>
+                    <table class="help-api-table">
+                        <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+                        <tbody>
+                            <tr><td>POST</td><td><code>/api/pools</code></td><td>创建 Pool。请求体：<code>PoolCreate</code>（name、vector_backend、embedding_backend、embedding_model、custom_fields）。自定义字段 schema 在创建后不可修改。</td></tr>
+                            <tr><td>GET</td><td><code>/api/pools</code></td><td>列出全部 Pool。</td></tr>
+                            <tr><td>GET</td><td><code>/api/pools/{pool_id}/stats</code></td><td>Pool 统计：资源数、向量数、descriptor 数、test query 数、candidate 数。</td></tr>
+                            <tr><td>GET</td><td><code>/api/pools/{pool_id}/health</code></td><td>后端可达性检查（向量 + 嵌入 + 元数据存储）。</td></tr>
+                            <tr><td>GET</td><td><code>/api/pools/{pool_id}/storage</code></td><td>存储用量：Vearch space 大小、ES 各索引大小。</td></tr>
+                            <tr><td>GET</td><td><code>/api/pools/{pool_id}/vectors</code></td><td>分页原始向量。用于排错。</td></tr>
+                            <tr><td>DELETE</td><td><code>/api/pools/{pool_id}</code></td><td>删除 Pool 及其全部数据。</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="api-endpoints">
+                <div lang="en">
+                    <h2>12. API · Endpoints</h2>
+                    <p class="help-api-note">Recall endpoints are pool-scoped named filter expressions. Reference them by id on <code>POST /api/recall</code> via <code>endpoint_id</code>.</p>
+                    <table class="help-api-table">
+                        <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td>GET</td><td><code>/api/pools/{pool_id}/endpoints</code></td><td>List endpoints in the pool.</td></tr>
+                            <tr><td>POST</td><td><code>/api/pools/{pool_id}/endpoints</code></td><td>Create. Body: <code>RecallEndpointCreate</code> (name, description, filter_expression, default_top_k).</td></tr>
+                            <tr><td>PUT</td><td><code>/api/pools/{pool_id}/endpoints/{endpoint_id}</code></td><td>Update. Body: <code>RecallEndpointUpdate</code> (any subset).</td></tr>
+                            <tr><td>DELETE</td><td><code>/api/pools/{pool_id}/endpoints/{endpoint_id}</code></td><td>Delete.</td></tr>
+                            <tr><td>POST</td><td><code>/api/pools/{pool_id}/endpoints/validate</code></td><td>Live validation of a filter expression. Returns syntax ok, list of <code>{{placeholder}}</code> names, and a pushdown report (pushable / post-filter, with reason).</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div lang="zh">
+                    <h2>12. 接口 · Endpoints</h2>
+                    <p class="help-api-note">召回 endpoint 是 Pool 级别的命名过滤表达式。在 <code>POST /api/recall</code> 通过 <code>endpoint_id</code> 引用。</p>
+                    <table class="help-api-table">
+                        <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+                        <tbody>
+                            <tr><td>GET</td><td><code>/api/pools/{pool_id}/endpoints</code></td><td>列出该 Pool 的全部 endpoint。</td></tr>
+                            <tr><td>POST</td><td><code>/api/pools/{pool_id}/endpoints</code></td><td>创建。请求体：<code>RecallEndpointCreate</code>（name、description、filter_expression、default_top_k）。</td></tr>
+                            <tr><td>PUT</td><td><code>/api/pools/{pool_id}/endpoints/{endpoint_id}</code></td><td>更新。请求体：<code>RecallEndpointUpdate</code>（任意子集）。</td></tr>
+                            <tr><td>DELETE</td><td><code>/api/pools/{pool_id}/endpoints/{endpoint_id}</code></td><td>删除。</td></tr>
+                            <tr><td>POST</td><td><code>/api/pools/{pool_id}/endpoints/validate</code></td><td>实时校验过滤表达式。返回语法是否通过、识别出的 <code>{{placeholder}}</code> 列表，以及下推报告（pushable / post-filter，含原因）。</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="api-resources">
+                <div lang="en">
+                    <h2>13. API · Resources</h2>
+                    <table class="help-api-table">
+                        <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td>POST</td><td><code>/api/resources</code></td><td>Create a single resource. Body: <code>ResourceCreate</code>. <code>id</code> is optional (auto-generated UUID if omitted) but must be a string when provided.</td></tr>
+                            <tr><td>POST</td><td><code>/api/resources/batch</code></td><td>Create many resources in one call. Body: array of <code>ResourceCreate</code>.</td></tr>
+                            <tr><td>POST</td><td><code>/api/resources/batch_stream</code></td><td>Same as batch, but streams SSE progress events including per-row errors.</td></tr>
+                            <tr><td>POST</td><td><code>/api/resources/import_sample</code></td><td>Bulk-load the bundled sample resources for the active pool — quick way to play with the system.</td></tr>
+                            <tr><td>GET</td><td><code>/api/resources</code></td><td>Paginated list. Query: <code>tag</code>, <code>search</code>, <code>page</code>, <code>page_size</code>.</td></tr>
+                            <tr><td>GET</td><td><code>/api/resources/export</code></td><td>Export all resources. Query: <code>format=json|csv</code>, <code>tag</code>.</td></tr>
+                            <tr><td>POST</td><td><code>/api/resources/import_csv</code></td><td>Import from CSV. Multi-value fields use <code>;</code> as separator.</td></tr>
+                            <tr><td>GET</td><td><code>/api/resources/{id}</code></td><td>Read one resource.</td></tr>
+                            <tr><td>PUT</td><td><code>/api/resources/{id}</code></td><td>Update fields. Lists are deduped within themselves on save.</td></tr>
+                            <tr><td>DELETE</td><td><code>/api/resources/{id}</code></td><td>Delete a resource and its vectors.</td></tr>
+                            <tr><td>POST</td><td><code>/api/resources/{id}/descriptors</code></td><td>Append descriptors (auto-skips items already present).</td></tr>
+                            <tr><td>DELETE</td><td><code>/api/resources/{id}/descriptors/{idx}</code></td><td>Remove descriptor at index. The last remaining descriptor cannot be removed.</td></tr>
+                            <tr><td>POST</td><td><code>/api/resources/{id}/test_queries</code></td><td>Append test queries (dedup within the test_queries list).</td></tr>
+                            <tr><td>DELETE</td><td><code>/api/resources/{id}/test_queries/{idx}</code></td><td>Remove a test query.</td></tr>
+                            <tr><td>POST</td><td><code>/api/resources/{id}/convert_test_query_to_descriptor</code></td><td>Promote a test query into descriptors.</td></tr>
+                            <tr><td>POST</td><td><code>/api/resources/{id}/convert_descriptor_to_test_query</code></td><td>Demote a descriptor into test queries.</td></tr>
+                            <tr><td>POST</td><td><code>/api/resources/batch_tags</code></td><td>Add / remove tags across many resources at once.</td></tr>
+                            <tr><td>POST</td><td><code>/api/resources/batch_delete</code></td><td>Delete many resources at once.</td></tr>
+                            <tr><td>GET</td><td><code>/api/resources/{id}/health</code></td><td>Coverage rate, hot/cold descriptors based on recall counts.</td></tr>
+                            <tr><td>POST</td><td><code>/api/resources/{id}/ab_test</code></td><td>A/B test current descriptors vs a candidate descriptor set on this resource's test queries.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div lang="zh">
+                    <h2>13. 接口 · Resources</h2>
+                    <table class="help-api-table">
+                        <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+                        <tbody>
+                            <tr><td>POST</td><td><code>/api/resources</code></td><td>创建单个资源。请求体：<code>ResourceCreate</code>。<code>id</code> 可选（不传则自动生成 UUID），传入时必须是字符串。</td></tr>
+                            <tr><td>POST</td><td><code>/api/resources/batch</code></td><td>批量创建。请求体：<code>ResourceCreate</code> 数组。</td></tr>
+                            <tr><td>POST</td><td><code>/api/resources/batch_stream</code></td><td>同上，但通过 SSE 流式返回进度，附带逐条错误信息。</td></tr>
+                            <tr><td>POST</td><td><code>/api/resources/import_sample</code></td><td>把内置的样例资源导入当前 Pool —— 快速体验系统的捷径。</td></tr>
+                            <tr><td>GET</td><td><code>/api/resources</code></td><td>分页列表。Query：<code>tag</code>、<code>search</code>、<code>page</code>、<code>page_size</code>。</td></tr>
+                            <tr><td>GET</td><td><code>/api/resources/export</code></td><td>导出全部资源。Query：<code>format=json|csv</code>、<code>tag</code>。</td></tr>
+                            <tr><td>POST</td><td><code>/api/resources/import_csv</code></td><td>从 CSV 导入。多值字段以 <code>;</code> 分隔。</td></tr>
+                            <tr><td>GET</td><td><code>/api/resources/{id}</code></td><td>读取单个资源。</td></tr>
+                            <tr><td>PUT</td><td><code>/api/resources/{id}</code></td><td>更新字段。保存时各列表内部自动去重。</td></tr>
+                            <tr><td>DELETE</td><td><code>/api/resources/{id}</code></td><td>删除资源及其向量。</td></tr>
+                            <tr><td>POST</td><td><code>/api/resources/{id}/descriptors</code></td><td>追加 descriptor（已存在的项自动跳过）。</td></tr>
+                            <tr><td>DELETE</td><td><code>/api/resources/{id}/descriptors/{idx}</code></td><td>删除指定下标的 descriptor。最后一条不允许删除。</td></tr>
+                            <tr><td>POST</td><td><code>/api/resources/{id}/test_queries</code></td><td>追加 test query（在该列表内部去重）。</td></tr>
+                            <tr><td>DELETE</td><td><code>/api/resources/{id}/test_queries/{idx}</code></td><td>删除指定 test query。</td></tr>
+                            <tr><td>POST</td><td><code>/api/resources/{id}/convert_test_query_to_descriptor</code></td><td>把 test query 升级为 descriptor。</td></tr>
+                            <tr><td>POST</td><td><code>/api/resources/{id}/convert_descriptor_to_test_query</code></td><td>把 descriptor 降级为 test query。</td></tr>
+                            <tr><td>POST</td><td><code>/api/resources/batch_tags</code></td><td>对多个资源批量添加 / 移除标签。</td></tr>
+                            <tr><td>POST</td><td><code>/api/resources/batch_delete</code></td><td>批量删除资源。</td></tr>
+                            <tr><td>GET</td><td><code>/api/resources/{id}/health</code></td><td>覆盖率、基于召回次数的热门 / 冷门 descriptor。</td></tr>
+                            <tr><td>POST</td><td><code>/api/resources/{id}/ab_test</code></td><td>用该资源的 test queries 对比"当前 descriptors"和"candidate descriptors"两套方案。</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="api-recall">
+                <div lang="en">
+                    <h2>14. API · Recall</h2>
+                    <table class="help-api-table">
+                        <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td>POST</td><td><code>/api/recall</code></td><td><strong>The runtime endpoint your Agent calls.</strong> Body: <code>{ "query": str, "top_k": int, "filter_expression"?: str, "params"?: dict }</code>. Query string may include <code>endpoint_id</code> to use a saved endpoint. Returns top-K resources, each tagged with the matched descriptor and similarity score.</td></tr>
+                            <tr><td>GET</td><td><code>/api/nearest_descriptors</code></td><td>Lower-level: returns nearest raw descriptor vectors instead of deduplicated resources. Query: <code>q</code>, <code>top_k</code>.</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="help-api-note"><code>endpoint_id</code> and <code>filter_expression</code> are mutually exclusive — if both are supplied, <code>filter_expression</code> wins (ad-hoc override).</p>
+                    <h3>Example — default endpoint, no filter</h3>
+                    <pre class="help-code"><code>POST /api/recall?pool_id=&lt;pool-uuid&gt;
+Content-Type: application/json
+
+{
+  "query": "I need to book a flight from SFO to JFK",
+  "top_k": 5
+}
+
+→ {
+  "results": [
+    {
+      "score": 0.87,
+      "matched_descriptor": "book a flight",
+      "resource": {
+        "id": "...", "name": "search_flights",
+        "content": "&lt;tool definition&gt;", "tags": ["travel"], ...
+      }
+    },
+    ...
+  ]
+}</code></pre>
+                    <h3>Example — named endpoint with runtime params</h3>
+                    <p>Endpoint filter expression: <code>region == {{region}} and 'public' in tags</code></p>
+                    <pre class="help-code"><code>POST /api/recall?pool_id=&lt;pool-uuid&gt;&amp;endpoint_id=&lt;endpoint-id&gt;
+Content-Type: application/json
+
+{
+  "query": "...",
+  "top_k": 5,
+  "params": { "region": "cn" }
+}</code></pre>
+                    <p class="help-api-note">For per-descriptor score breakdown (<code>POST /api/recall/explain</code>) and low-confidence clustering, see <a href="#api-approvals">API · Approvals &amp; Promote</a>.</p>
+                </div>
+                <div lang="zh">
+                    <h2>14. 接口 · Recall</h2>
+                    <table class="help-api-table">
+                        <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+                        <tbody>
+                            <tr><td>POST</td><td><code>/api/recall</code></td><td><strong>Agent 在线调用的核心接口。</strong>请求体：<code>{ "query": str, "top_k": int, "filter_expression"?: str, "params"?: dict }</code>。Query 可带 <code>endpoint_id</code> 引用已保存的 endpoint。返回 Top-K 资源，每条带有命中的 descriptor 和相似度分数。</td></tr>
+                            <tr><td>GET</td><td><code>/api/nearest_descriptors</code></td><td>更底层的接口：返回最近邻的 descriptor 向量而非去重资源。Query：<code>q</code>、<code>top_k</code>。</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="help-api-note"><code>endpoint_id</code> 和 <code>filter_expression</code> 互斥 —— 若同时传入，<code>filter_expression</code> 会覆盖 endpoint（临时表达式优先）。</p>
+                    <h3>示例 —— default endpoint，无过滤</h3>
+                    <pre class="help-code"><code>POST /api/recall?pool_id=&lt;pool-uuid&gt;
+Content-Type: application/json
+
+{
+  "query": "我想订一张从上海到北京的机票",
+  "top_k": 5
+}
+
+→ {
+  "results": [
+    {
+      "score": 0.87,
+      "matched_descriptor": "订机票",
+      "resource": {
+        "id": "...", "name": "search_flights",
+        "content": "&lt;工具定义&gt;", "tags": ["travel"], ...
+      }
+    },
+    ...
+  ]
+}</code></pre>
+                    <h3>示例 —— 命名 endpoint 带运行时参数</h3>
+                    <p>Endpoint 过滤表达式：<code>region == {{region}} and 'public' in tags</code></p>
+                    <pre class="help-code"><code>POST /api/recall?pool_id=&lt;pool-uuid&gt;&amp;endpoint_id=&lt;endpoint-id&gt;
+Content-Type: application/json
+
+{
+  "query": "...",
+  "top_k": 5,
+  "params": { "region": "cn" }
+}</code></pre>
+                    <p class="help-api-note">descriptor 级分数拆解（<code>POST /api/recall/explain</code>）以及低置信度聚类见 <a href="#api-approvals">接口 · 审批 &amp; 发布</a>。</p>
+                </div>
+            </section>
+
+            <section id="api-eval">
+                <div lang="en">
+                    <h2>15. API · Eval</h2>
+                    <table class="help-api-table">
+                        <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td>POST</td><td><code>/api/eval</code></td><td>Run the eval suite. Body: <code>{ "top_n": int, "note": str, "fp_threshold": float = 0.65 }</code>. Result is auto-saved to history. Response now includes <strong>weighted</strong> recall/MRR (per-query weights from production frequency, see Mine M5) plus a <strong>false-positive rate</strong> measured against any negative test queries.</td></tr>
+                            <tr><td>GET</td><td><code>/api/eval_history</code></td><td>List saved eval runs for a pool. Query: <code>limit</code>.</td></tr>
+                            <tr><td>DELETE</td><td><code>/api/eval_history/{eval_id}</code></td><td>Delete one saved eval.</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="help-api-note">For per-segment / regression / failure-clustering endpoints, see <a href="#api-approvals">API · Approvals &amp; Promote</a>.</p>
+                </div>
+                <div lang="zh">
+                    <h2>15. 接口 · Eval</h2>
+                    <table class="help-api-table">
+                        <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+                        <tbody>
+                            <tr><td>POST</td><td><code>/api/eval</code></td><td>运行评估。请求体：<code>{ "top_n": int, "note": str, "fp_threshold": float = 0.65 }</code>。结果自动落盘到历史。响应新增<strong>加权指标</strong>（每条 query 携带生产频次作为权重，见 Mine M5）和针对负样本 query 的<strong>误命中率（FP rate）</strong>。</td></tr>
+                            <tr><td>GET</td><td><code>/api/eval_history</code></td><td>列出该 Pool 的评估历史。Query：<code>limit</code>。</td></tr>
+                            <tr><td>DELETE</td><td><code>/api/eval_history/{eval_id}</code></td><td>删除一条评估记录。</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="help-api-note">分段 / 退化 / 失败聚类等端点见 <a href="#api-approvals">接口 · 审批 &amp; 发布</a>。</p>
+                </div>
+            </section>
+
+            <section id="api-scan">
+                <div lang="en">
+                    <h2>16. API · Scan</h2>
+                    <table class="help-api-table">
+                        <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td>GET</td><td><code>/api/scan</code></td><td>Find duplicate / conflicting / similar descriptors across <em>different</em> resources. Query: <code>threshold</code> (cosine).</td></tr>
+                            <tr><td>POST</td><td><code>/api/scan/resolve</code></td><td>Apply a resolution decision (e.g., delete one of the conflicting descriptors).</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div lang="zh">
+                    <h2>16. 接口 · Scan</h2>
+                    <table class="help-api-table">
+                        <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+                        <tbody>
+                            <tr><td>GET</td><td><code>/api/scan</code></td><td>跨<em>不同资源</em>查找重复 / 冲突 / 相似的 descriptor。Query：<code>threshold</code>（余弦阈值）。</td></tr>
+                            <tr><td>POST</td><td><code>/api/scan/resolve</code></td><td>应用一个处置决策（例如删除某条冲突的 descriptor）。</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="api-mine">
+                <div lang="en">
+                    <h2>17. API · Mine</h2>
+                    <p class="help-api-note">Production-traffic → human-approved test queries. Three iterations: <strong>M1</strong> filters + exact-dedup + frequency. <strong>M2</strong> adds semantic clustering, LLM triage, and coverage-gap detection. <strong>M5</strong> stamps frequency weights on every approved query, captures negative GT, and exposes a drift report comparing production distribution to the test set. Descriptors are never auto-modified — Approve writes a <code>test_query</code>; "No GT" writes a negative example.</p>
+                    <table class="help-api-table">
+                        <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td>POST</td><td><code>/api/mine/run</code></td><td>Trigger a mining pass over recent <code>recall_history</code>. Body: <code>{ window_days, limit, redact_pii, cluster_threshold, use_llm }</code>. Returns <code>{ run_id, raw_count, after_filter, groups, new_candidates, triage_counts, llm_calls, new_intent_count }</code>. New candidates are added to the tray with status <code>pending</code>.</td></tr>
+                            <tr><td>GET</td><td><code>/api/mine/candidates</code></td><td>List candidates, sorted by frequency desc. Query: <code>status=pending|applied|rejected|stale</code>, <code>limit</code>.</td></tr>
+                            <tr><td>POST</td><td><code>/api/mine/approve</code></td><td>Apply a candidate. Body: <code>{ candidate_id, resource_id }</code>. With a resource_id: writes to that resource's <code>test_queries</code> AND stamps a weight on the side table. Empty resource_id: stores as a <strong>negative GT</strong> (no resource match), used by Eval for FP rate.</td></tr>
+                            <tr><td>POST</td><td><code>/api/mine/batch_approve</code></td><td>Approve many at once using each candidate's auto-suggested target. Body: <code>{ candidate_ids, use_suggested }</code>.</td></tr>
+                            <tr><td>POST</td><td><code>/api/mine/reject</code></td><td>Reject without applying. Body: <code>{ candidate_id, note? }</code>.</td></tr>
+                            <tr><td>DELETE</td><td><code>/api/mine/candidates</code></td><td>Permanently remove tray entries. Query: <code>run_id</code> or <code>candidate_id</code> (omit both = wipe all).</td></tr>
+                            <tr><td>GET</td><td><code>/api/mine/drift</code></td><td><strong>M5</strong> drift report: how well do current test queries cover production traffic? Returns <code>{ coverage, weighted_coverage, gap_clusters, dead_test_queries }</code>. Query: <code>window_days</code>, <code>limit</code>, <code>cluster_threshold</code>, <code>match_threshold</code>.</td></tr>
+                            <tr><td>GET</td><td><code>/api/mine/test_metadata</code></td><td>List per-query weights + negative GT entries currently feeding Eval.</td></tr>
+                            <tr><td>DELETE</td><td><code>/api/mine/test_metadata</code></td><td>Drop a weight/negative entry. Query: <code>query</code> (omit = wipe all).</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div lang="zh">
+                    <h2>17. 接口 · Mine</h2>
+                    <p class="help-api-note">把生产流量转化为人工审过的 test query。三个版本：<strong>M1</strong> 过滤 + 精确去重 + 频次。<strong>M2</strong> 增加语义聚类、LLM 三分类、覆盖盲区检测。<strong>M5</strong> 在每条审过的 query 上盖上频次权重、采集负样本 GT，并提供"测试集相对生产流量的漂移报告"。Descriptor 永不自动改；Approve 写入 <code>test_queries</code>，"No GT"写入负样本表。</p>
+                    <table class="help-api-table">
+                        <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+                        <tbody>
+                            <tr><td>POST</td><td><code>/api/mine/run</code></td><td>对最近 <code>recall_history</code> 跑一遍挖掘。请求体：<code>{ window_days, limit, redact_pii, cluster_threshold, use_llm }</code>。返回 <code>{ run_id, raw_count, after_filter, groups, new_candidates, triage_counts, llm_calls, new_intent_count }</code>。</td></tr>
+                            <tr><td>GET</td><td><code>/api/mine/candidates</code></td><td>列出 candidates，按频次降序。Query：<code>status=pending|applied|rejected|stale</code>、<code>limit</code>。</td></tr>
+                            <tr><td>POST</td><td><code>/api/mine/approve</code></td><td>应用 candidate。请求体：<code>{ candidate_id, resource_id }</code>。指定 resource_id：写入该资源的 <code>test_queries</code> 并把频次盖到副表。resource_id 为空：作为<strong>负样本 GT</strong>（用户判定无资源匹配），Eval 用它计算 FP rate。</td></tr>
+                            <tr><td>POST</td><td><code>/api/mine/batch_approve</code></td><td>批量应用，使用每条的 suggested target。请求体：<code>{ candidate_ids, use_suggested }</code>。</td></tr>
+                            <tr><td>POST</td><td><code>/api/mine/reject</code></td><td>拒绝，不写入。请求体：<code>{ candidate_id, note? }</code>。</td></tr>
+                            <tr><td>DELETE</td><td><code>/api/mine/candidates</code></td><td>永久删除 tray 条目。Query：<code>run_id</code> 或 <code>candidate_id</code>（都不传 = 全删）。</td></tr>
+                            <tr><td>GET</td><td><code>/api/mine/drift</code></td><td><strong>M5</strong> 漂移报告：当前 test queries 对生产流量的覆盖度。返回 <code>{ coverage, weighted_coverage, gap_clusters, dead_test_queries }</code>。Query：<code>window_days</code>、<code>limit</code>、<code>cluster_threshold</code>、<code>match_threshold</code>。</td></tr>
+                            <tr><td>GET</td><td><code>/api/mine/test_metadata</code></td><td>列出 Eval 当前在用的 per-query 权重 + 负样本 GT。</td></tr>
+                            <tr><td>DELETE</td><td><code>/api/mine/test_metadata</code></td><td>删除一条权重/负样本条目。Query：<code>query</code>（不传 = 全删）。</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="api-autopilot">
+                <div lang="en">
+                    <h2>18. API · Auto-pilot (L4)</h2>
+                    <p class="help-api-note">A background watcher that takes KPI snapshots, detects breaches, and runs the Mine + Optimizer-dry-run pipeline automatically. <strong>Outputs go to the Mining Tray and Patch Tray for human approval — descriptors are never auto-modified.</strong> Configure per-pool from the 🤖 Auto-pilot button on each pool card.</p>
+                    <table class="help-api-table">
+                        <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td>GET</td><td><code>/api/pools/{pool_id}/autopilot</code></td><td>Read the per-pool autopilot config (defaults merged in for missing keys). Includes <code>notifications.webhooks</code> and <code>notifications.auto_eval_after_approval</code>.</td></tr>
+                            <tr><td>PUT</td><td><code>/api/pools/{pool_id}/autopilot</code></td><td>Save the config. Partial updates merge over the existing record. Scheduler picks up changes on the next tick — no service restart needed.</td></tr>
+                            <tr><td>GET</td><td><code>/api/pools/{pool_id}/autopilot/runs</code></td><td>Recent autopilot pipeline runs (status: <code>running|completed|failed|circuit_broken</code>).</td></tr>
+                            <tr><td>GET</td><td><code>/api/pools/{pool_id}/autopilot/kpi_history</code></td><td>KPI time-series for charting. Query: <code>since_hours</code> (default 168).</td></tr>
+                            <tr><td>POST</td><td><code>/api/pools/{pool_id}/autopilot/tick</code></td><td>Force a tick now. Honors all reflection/breach rules — won't run a pipeline if no breach or if one ran recently.</td></tr>
+                            <tr><td>POST</td><td><code>/api/pools/{pool_id}/autopilot/run_pipeline</code></td><td>Bypass breach detection and force-run the pipeline once. Still descriptor-immutable: outputs land in trays.</td></tr>
+                            <tr><td>GET</td><td><code>/api/pools/{pool_id}/autopilot/brief</code></td><td>Single-screen summary: latest KPIs + window deltas + active breaches + pending tray counts.</td></tr>
+                            <tr><td>GET</td><td><code>/api/pools/{pool_id}/autopilot/status</code></td><td>Lightweight status pill data (used by the Pools page card): <code>{ enabled, last_tick_ts, last_run_status, active_breach_count, active_breach_summary, in_circuit_cooldown, pending_patches }</code>.</td></tr>
+                            <tr><td>POST</td><td><code>/api/pools/{pool_id}/autopilot/test_webhook</code></td><td>Send a synthetic <code>test</code> event to one webhook URL so users can verify a Slack / Lark / DingTalk channel before relying on it. Body: <code>{ name, url, format }</code>.</td></tr>
+                        </tbody>
+                    </table>
+                    <h3>How the scheduler works</h3>
+                    <p>A background asyncio task runs every 60s. For every pool with autopilot <code>enabled</code> it:</p>
+                    <ol>
+                        <li><strong>Snapshots KPIs</strong> if <code>snapshot_interval_min</code> elapsed: weighted recall@N, weighted FP rate, drift weighted-coverage.</li>
+                        <li><strong>Checks breaches</strong>: a rule fires only when <code>breach_consecutive_n</code> consecutive snapshots all violate the threshold (noise filter).</li>
+                        <li><strong>Reflection check</strong>: skip if any pipeline ran in the last <code>min_pipeline_gap_min</code>.</li>
+                        <li><strong>Circuit breaker</strong>: after <code>circuit_consecutive_failures</code> consecutive failures, pause for <code>circuit_cooldown_min</code> minutes.</li>
+                        <li><strong>Pipeline</strong>: Mine (filter → cluster → frequency aggregate) → Optimizer dry-run. Mining results land in the Mining Tray; Optimizer dry-run only logs diagnoses.</li>
+                    </ol>
+                    <p>Disable globally with <code>OXYSOURCING_AUTOPILOT=0</code>.</p>
+                </div>
+                <div lang="zh">
+                    <h2>18. 接口 · Auto-pilot (L4)</h2>
+                    <p class="help-api-note">后台守护线程,持续采样 KPI、检测越限、自动跑 Mine + Optimizer dry-run 管道。<strong>所有产出落到 Mining Tray 和 Patch Tray 等待人工审批 —— descriptor 永不自动改</strong>。在 Pools 页面的每张 pool 卡片上点 🤖 Auto-pilot 按钮配置。</p>
+                    <table class="help-api-table">
+                        <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+                        <tbody>
+                            <tr><td>GET</td><td><code>/api/pools/{pool_id}/autopilot</code></td><td>读取该 pool 的 autopilot 配置(缺失键自动合并默认值)。包含 <code>notifications.webhooks</code> 和 <code>notifications.auto_eval_after_approval</code>。</td></tr>
+                            <tr><td>PUT</td><td><code>/api/pools/{pool_id}/autopilot</code></td><td>保存配置。Body 支持部分字段,会与现有记录合并。Scheduler 在下一个 tick 自动加载,无需重启。</td></tr>
+                            <tr><td>GET</td><td><code>/api/pools/{pool_id}/autopilot/runs</code></td><td>最近的 autopilot 管道运行记录(<code>running|completed|failed|circuit_broken</code>)。</td></tr>
+                            <tr><td>GET</td><td><code>/api/pools/{pool_id}/autopilot/kpi_history</code></td><td>KPI 时间序列。Query:<code>since_hours</code>(默认 168)。</td></tr>
+                            <tr><td>POST</td><td><code>/api/pools/{pool_id}/autopilot/tick</code></td><td>立即跑一次 tick(仍受 reflection / breach 规则约束)。</td></tr>
+                            <tr><td>POST</td><td><code>/api/pools/{pool_id}/autopilot/run_pipeline</code></td><td>绕过 breach 检测,直接跑一次管道。仍保持 descriptor 不可变。</td></tr>
+                            <tr><td>GET</td><td><code>/api/pools/{pool_id}/autopilot/brief</code></td><td>一屏摘要:最新 KPI + 窗口变化 + 当前越限 + 待审 tray 计数。</td></tr>
+                            <tr><td>GET</td><td><code>/api/pools/{pool_id}/autopilot/status</code></td><td>轻量状态徽章数据（Pools 卡片使用）：<code>{ enabled, last_tick_ts, last_run_status, active_breach_count, active_breach_summary, in_circuit_cooldown, pending_patches }</code>。</td></tr>
+                            <tr><td>POST</td><td><code>/api/pools/{pool_id}/autopilot/test_webhook</code></td><td>对单个 webhook URL 发送 <code>test</code> 事件，方便用户在等真实 breach 之前先验证 Slack / 飞书 / 钉钉群。请求体：<code>{ name, url, format }</code>。</td></tr>
+                        </tbody>
+                    </table>
+                    <h3>Scheduler 工作机制</h3>
+                    <p>asyncio 后台任务每 60s 跑一轮。对每个 <code>enabled</code> 的 pool:</p>
+                    <ol>
+                        <li><strong>采样 KPI</strong>(若 <code>snapshot_interval_min</code> 已到):加权 recall@N、加权 FP rate、漂移覆盖率。</li>
+                        <li><strong>检测越限</strong>:必须 <code>breach_consecutive_n</code> 个连续采样点都越线才触发(噪声过滤)。</li>
+                        <li><strong>反思检查</strong>:若 <code>min_pipeline_gap_min</code> 内已跑过管道,跳过。</li>
+                        <li><strong>断路器</strong>:连续 <code>circuit_consecutive_failures</code> 次失败后,暂停 <code>circuit_cooldown_min</code> 分钟。</li>
+                        <li><strong>管道</strong>:Mine(过滤 → 聚类 → 频次聚合) → Optimizer dry-run。Mining 结果进 Mining Tray;Optimizer dry-run 只记录诊断。</li>
+                    </ol>
+                    <p>用环境变量 <code>OXYSOURCING_AUTOPILOT=0</code> 全局关闭。</p>
+                </div>
+            </section>
+
+            <section id="api-approvals">
+                <div lang="en">
+                    <h2>19. API · Approvals &amp; Promote</h2>
+                    <p class="help-api-note">All endpoints in this section require <code>?pool_id=</code> unless noted. Approvals carry the <code>X-OxySourcing-User</code> actor; tray rows persist <code>requested_by</code> + <code>approved_by</code>.</p>
+                    <table class="help-api-table">
+                        <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td>GET</td><td><code>/api/patch_tray</code></td><td>List patches for one pool, grouped by run. Query: <code>status=pending|approved|rejected|stale</code>.</td></tr>
+                            <tr><td>POST</td><td><code>/api/patch_tray/approve</code></td><td>Approve patch ids (re-validates against current store; mismatched targets become <code>stale</code>). Body: <code>{ "patch_ids": [...] }</code>. Triggers the optional auto-eval-after-approval if enabled.</td></tr>
+                            <tr><td>POST</td><td><code>/api/patch_tray/reject</code></td><td>Mark patches as rejected. Body: <code>{ "patch_ids": [...], "note"?: str }</code>.</td></tr>
+                            <tr><td>DELETE</td><td><code>/api/patch_tray</code></td><td>Discard a whole run or a single patch. Query: <code>run_id</code> or <code>patch_id</code>.</td></tr>
+                            <tr><td>GET</td><td><code>/api/patch_tray/global_summary</code></td><td>Cross-pool roll-up for the Approvals page + nav badge: <code>{ total_pending, by_pool: [...] }</code>. No <code>pool_id</code> filter.</td></tr>
+                            <tr><td>POST</td><td><code>/api/ai/apply_patch</code></td><td>One-shot apply of a single AI-proposed action against the store, used by the per-failed-case Apply buttons in Eval. Body: <code>{ "action": {...} }</code>.</td></tr>
+                            <tr><td>GET</td><td><code>/api/pools/diff</code></td><td>Compare two pools resource-by-resource. Query: <code>a</code>, <code>b</code> (pool ids — no <code>pool_id</code> needed). Returns <code>only_in_a / only_in_b / changed</code> with field-level diffs.</td></tr>
+                            <tr><td>POST</td><td><code>/api/pools/promote</code></td><td>Apply selected items from pool A to pool B. Body: <code>{ "from_pool_id", "to_pool_id", "items": [{"resource_id", "action": "create"|"update"|"delete"}, ...] }</code>.</td></tr>
+                            <tr><td>GET</td><td><code>/api/eval_history/{eval_id}/breakdown</code></td><td>Per-segment metrics for an eval. Query: <code>group_by=tag|resource_id|name|custom.&lt;key&gt;</code>.</td></tr>
+                            <tr><td>GET</td><td><code>/api/eval_history/regression_check</code></td><td>Compare the latest two saved snapshots; returns <code>regressed: true</code> when weighted recall drops or FP-rate jumps by &gt; <code>recall_drop_threshold</code> (default 0.03).</td></tr>
+                            <tr><td>POST</td><td><code>/api/eval_history/{eval_id}/cluster_failures</code></td><td>Cluster failed cases. Query: <code>mode=intercepting_resource|query_similarity</code>.</td></tr>
+                            <tr><td>GET</td><td><code>/api/resources/stale</code></td><td>Resources that didn't appear in any recall top-K within the window. Query: <code>days</code> (default 30).</td></tr>
+                            <tr><td>POST</td><td><code>/api/recall/explain</code></td><td>Per-descriptor cosine breakdown for one or more queries. Body: <code>{ "queries": [...], "resource_ids"?: [...], "top_k"?: 5 }</code>. Powers Recall's "Why this rank?" + "Compare two queries".</td></tr>
+                            <tr><td>GET</td><td><code>/api/recall_stats/lowconf_clusters</code></td><td>Cluster the low-confidence query queue. Query: <code>window_hours</code>, <code>low_confidence_threshold</code>, <code>endpoint_id</code>, <code>cluster_threshold</code>, <code>limit</code>.</td></tr>
+                            <tr><td>GET</td><td><code>/api/coverage_gaps</code></td><td>Top production query clusters with no matching resource. Query: <code>window_days</code>, <code>limit</code>, <code>refresh</code>. Cached for 5 min.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div lang="zh">
+                    <h2>19. 接口 · 审批 &amp; 发布</h2>
+                    <p class="help-api-note">本节端点除特别说明外都需要 <code>?pool_id=</code>。审批操作会带 <code>X-OxySourcing-User</code> actor；patch 行持久化 <code>requested_by</code> + <code>approved_by</code>。</p>
+                    <table class="help-api-table">
+                        <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+                        <tbody>
+                            <tr><td>GET</td><td><code>/api/patch_tray</code></td><td>列出该 Pool 的 patch（按 run 分组）。Query：<code>status=pending|approved|rejected|stale</code>。</td></tr>
+                            <tr><td>POST</td><td><code>/api/patch_tray/approve</code></td><td>批准 patch（应用前会重新校验；目标已变的 patch 变为 <code>stale</code>）。请求体：<code>{ "patch_ids": [...] }</code>。若开启了"审批后自动 eval"会触发后台 eval。</td></tr>
+                            <tr><td>POST</td><td><code>/api/patch_tray/reject</code></td><td>拒绝 patch。请求体：<code>{ "patch_ids": [...], "note"?: str }</code>。</td></tr>
+                            <tr><td>DELETE</td><td><code>/api/patch_tray</code></td><td>整批丢弃一次 run 或单条 patch。Query：<code>run_id</code> 或 <code>patch_id</code>。</td></tr>
+                            <tr><td>GET</td><td><code>/api/patch_tray/global_summary</code></td><td>跨 Pool 汇总（用于 Approvals 页面 + 导航徽章）：<code>{ total_pending, by_pool: [...] }</code>。无需 <code>pool_id</code>。</td></tr>
+                            <tr><td>POST</td><td><code>/api/ai/apply_patch</code></td><td>一次性把单个 AI 提议动作应用到 store（Eval 单条失败 case 的 Apply 按钮使用）。请求体：<code>{ "action": {...} }</code>。</td></tr>
+                            <tr><td>GET</td><td><code>/api/pools/diff</code></td><td>按资源逐一对比两个 Pool。Query：<code>a</code>、<code>b</code>（Pool id —— 不需要 <code>pool_id</code>）。返回 <code>only_in_a / only_in_b / changed</code> 含字段级 diff。</td></tr>
+                            <tr><td>POST</td><td><code>/api/pools/promote</code></td><td>把选中的项从 A 应用到 B。请求体：<code>{ "from_pool_id", "to_pool_id", "items": [{"resource_id", "action": "create"|"update"|"delete"}, ...] }</code>。</td></tr>
+                            <tr><td>GET</td><td><code>/api/eval_history/{eval_id}/breakdown</code></td><td>eval 的分段指标。Query：<code>group_by=tag|resource_id|name|custom.&lt;key&gt;</code>。</td></tr>
+                            <tr><td>GET</td><td><code>/api/eval_history/regression_check</code></td><td>比较最近两次快照；当加权 recall 下降或 FP-rate 上升超过 <code>recall_drop_threshold</code>（默认 0.03）时返回 <code>regressed: true</code>。</td></tr>
+                            <tr><td>POST</td><td><code>/api/eval_history/{eval_id}/cluster_failures</code></td><td>聚类失败 case。Query：<code>mode=intercepting_resource|query_similarity</code>。</td></tr>
+                            <tr><td>GET</td><td><code>/api/resources/stale</code></td><td>窗口内没有出现在任何召回 top-K 里的资源。Query：<code>days</code>（默认 30）。</td></tr>
+                            <tr><td>POST</td><td><code>/api/recall/explain</code></td><td>一条或多条 query 的 descriptor 级余弦拆解。请求体：<code>{ "queries": [...], "resource_ids"?: [...], "top_k"?: 5 }</code>。驱动 Recall 的"为什么是这个排名？"+ "双 Query 对比"。</td></tr>
+                            <tr><td>GET</td><td><code>/api/recall_stats/lowconf_clusters</code></td><td>对低置信度 query 队列做聚类。Query：<code>window_hours</code>、<code>low_confidence_threshold</code>、<code>endpoint_id</code>、<code>cluster_threshold</code>、<code>limit</code>。</td></tr>
+                            <tr><td>GET</td><td><code>/api/coverage_gaps</code></td><td>没有任何资源覆盖的高频生产 query 聚类。Query：<code>window_days</code>、<code>limit</code>、<code>refresh</code>。缓存 5 分钟。</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="api-llm">
+                <div lang="en">
+                    <h2>20. API · LLM Usage</h2>
+                    <p class="help-api-note">Telemetry is recorded by <code>app/llm_client.py</code> for every <code>chat()</code> / <code>chat_json()</code> call. These endpoints aggregate it for the Usage page + the Replay feature on Prompts.</p>
+                    <table class="help-api-table">
+                        <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td>GET</td><td><code>/api/llm/usage/summary</code></td><td>Roll-up for the Usage page. Query: <code>days</code> (default 7). Returns <code>{ totals, by_prompt, by_day, window_days, since_ts }</code>.</td></tr>
+                            <tr><td>GET</td><td><code>/api/llm/usage/calls</code></td><td>Raw call rows for drill-down. Query: <code>prompt_id</code>, <code>limit</code>, <code>days</code>. Returns metadata only — input/output snapshots are stripped.</td></tr>
+                            <tr><td>POST</td><td><code>/api/prompts/{prompt_id}/replay</code></td><td>Re-run the last N persisted calls of <code>prompt_id</code> against a candidate template (your unsaved draft). Body: <code>{ system_prompt, user_prompt, temperature, sample_size, since_days }</code>. Returns side-by-side OLD vs NEW outputs per sample. Replay calls are tagged <code>caller="replay"</code> in telemetry.</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="help-api-note">Cost computation reads <code>llm.cost_per_1k_input</code> / <code>cost_per_1k_output</code> from <code>config.json</code>. Defaults are 0 so self-hosted deployments don't see fake dollar amounts.</p>
+                </div>
+                <div lang="zh">
+                    <h2>20. 接口 · LLM 用量</h2>
+                    <p class="help-api-note">遥测由 <code>app/llm_client.py</code> 在每次 <code>chat()</code> / <code>chat_json()</code> 调用时写入。本节端点为 Usage 页面和 Prompts 的 Replay 功能提供汇总数据。</p>
+                    <table class="help-api-table">
+                        <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+                        <tbody>
+                            <tr><td>GET</td><td><code>/api/llm/usage/summary</code></td><td>Usage 页面的汇总数据。Query：<code>days</code>（默认 7）。返回 <code>{ totals, by_prompt, by_day, window_days, since_ts }</code>。</td></tr>
+                            <tr><td>GET</td><td><code>/api/llm/usage/calls</code></td><td>用于下钻的原始调用记录。Query：<code>prompt_id</code>、<code>limit</code>、<code>days</code>。仅返回元数据 —— 输入 / 输出 snapshot 已剥离。</td></tr>
+                            <tr><td>POST</td><td><code>/api/prompts/{prompt_id}/replay</code></td><td>把当前未保存的草稿模板放到最近 N 次真实调用上重跑。请求体：<code>{ system_prompt, user_prompt, temperature, sample_size, since_days }</code>。每条样本返回新旧输出对照。Replay 调用在遥测里 <code>caller="replay"</code>。</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="help-api-note">成本计算基于 <code>config.json</code> 的 <code>llm.cost_per_1k_input</code> / <code>cost_per_1k_output</code>。默认 0，避免自部署场景看到虚假金额。</p>
+                </div>
+            </section>
+
+            <section id="api-history">
+                <div lang="en">
+                    <h2>21. API · History &amp; Audit</h2>
+                    <table class="help-api-table">
+                        <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td>GET</td><td><code>/api/recall_history</code></td><td>Recent recall queries (per pool).</td></tr>
+                            <tr><td>GET</td><td><code>/api/recall_stats</code></td><td>Production stats over a window. Query: <code>window_hours</code>, <code>bucket_minutes</code>, <code>low_confidence_threshold</code>. Returns total, QPS avg, latency p50/p95/p99, time-series buckets, score histogram, low-confidence queue.</td></tr>
+                            <tr><td>DELETE</td><td><code>/api/recall_history</code></td><td>Clear all recall history for a pool.</td></tr>
+                            <tr><td>DELETE</td><td><code>/api/recall_history/{entry_id}</code></td><td>Delete a single history entry.</td></tr>
+                            <tr><td>GET</td><td><code>/api/audit_logs</code></td><td>Audit timeline. Query: <code>pool_id</code> (omit for global), <code>action</code>, <code>limit</code>, <code>offset</code>.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div lang="zh">
+                    <h2>21. 接口 · 历史 &amp; 审计</h2>
+                    <table class="help-api-table">
+                        <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+                        <tbody>
+                            <tr><td>GET</td><td><code>/api/recall_history</code></td><td>最近的召回历史（按 Pool）。</td></tr>
+                            <tr><td>GET</td><td><code>/api/recall_stats</code></td><td>窗口内的生产统计。Query：<code>window_hours</code>、<code>bucket_minutes</code>、<code>low_confidence_threshold</code>。返回总数、QPS 均值、延迟 p50/p95/p99、时间序列分桶、分数直方图、低置信度队列。</td></tr>
+                            <tr><td>DELETE</td><td><code>/api/recall_history</code></td><td>清空该 Pool 的全部召回历史。</td></tr>
+                            <tr><td>DELETE</td><td><code>/api/recall_history/{entry_id}</code></td><td>删除单条历史。</td></tr>
+                            <tr><td>GET</td><td><code>/api/audit_logs</code></td><td>审计时间线。Query：<code>pool_id</code>（省略表示全局）、<code>action</code>、<code>limit</code>、<code>offset</code>。</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="api-misc">
+                <div lang="en">
+                    <h2>22. API · Generation, Tags, Visualization</h2>
+                    <table class="help-api-table">
+                        <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td>POST</td><td><code>/api/generate_candidates</code></td><td>Ask the LLM to propose candidate descriptors for a single resource (uses content + notes + existing descriptors as context).</td></tr>
+                            <tr><td>POST</td><td><code>/api/batch_generate_candidates</code></td><td>Same as above, but over many resources at once with SSE progress.</td></tr>
+                            <tr><td>GET</td><td><code>/api/tags</code></td><td>List of all tag strings in this pool.</td></tr>
+                            <tr><td>GET</td><td><code>/api/vectors/visualization</code></td><td>Returns 2D / 3D projected coordinates of every vector. Query: <code>dimensions</code>, <code>query</code> (optional — projects the query into the same space).</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div lang="zh">
+                    <h2>22. 接口 · 生成 / 标签 / 可视化</h2>
+                    <table class="help-api-table">
+                        <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+                        <tbody>
+                            <tr><td>POST</td><td><code>/api/generate_candidates</code></td><td>调用 LLM 为单个资源生成 candidate descriptors（以 content + notes + 已有 descriptors 为上下文）。</td></tr>
+                            <tr><td>POST</td><td><code>/api/batch_generate_candidates</code></td><td>同上，但批量处理多个资源，SSE 流式返回进度。</td></tr>
+                            <tr><td>GET</td><td><code>/api/tags</code></td><td>列出当前 Pool 内的全部标签。</td></tr>
+                            <tr><td>GET</td><td><code>/api/vectors/visualization</code></td><td>返回全部向量的 2D / 3D 投影坐标。Query：<code>dimensions</code>、<code>query</code>（可选 —— 把 query 投射到同一空间）。</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="api-prompts">
+                <div lang="en">
+                    <h2>23. API · Prompts</h2>
+                    <p class="help-api-note">Prompts are global (not per-pool). They drive candidate generation.</p>
+                    <table class="help-api-table">
+                        <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td>GET</td><td><code>/api/prompts</code></td><td>List all editable prompts.</td></tr>
+                            <tr><td>GET</td><td><code>/api/prompts/{id}</code></td><td>Read one prompt with its version history.</td></tr>
+                            <tr><td>PUT</td><td><code>/api/prompts/{id}</code></td><td>Save a new version of the prompt.</td></tr>
+                            <tr><td>POST</td><td><code>/api/prompts/{id}/rollback</code></td><td>Restore a previous version.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div lang="zh">
+                    <h2>23. 接口 · Prompts</h2>
+                    <p class="help-api-note">Prompts 是全局的（不属于具体 Pool），用于驱动 candidates 生成。</p>
+                    <table class="help-api-table">
+                        <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+                        <tbody>
+                            <tr><td>GET</td><td><code>/api/prompts</code></td><td>列出全部可编辑的 prompt。</td></tr>
+                            <tr><td>GET</td><td><code>/api/prompts/{id}</code></td><td>读取单个 prompt 及其版本历史。</td></tr>
+                            <tr><td>PUT</td><td><code>/api/prompts/{id}</code></td><td>保存 prompt 的新版本。</td></tr>
+                            <tr><td>POST</td><td><code>/api/prompts/{id}/rollback</code></td><td>回滚到某个历史版本。</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="tips">
+                <div lang="en">
+                    <h2>24. Tips</h2>
+                    <ul class="help-tips">
+                        <li>Treat each <em>Tool</em> like a small product: 5–10 well-curated descriptors usually beats 50 noisy ones. Run Eval before promoting candidates.</li>
+                        <li>Use <strong>tags</strong> to organize resources by domain (<code>travel</code>, <code>finance</code>, <code>internal-tools</code>); use <strong>custom fields</strong> when you need filterable structured metadata at recall time (<code>region</code>, <code>priority</code>, <code>recall_type</code>).</li>
+                        <li>Decide custom-field schema <em>before</em> creating the pool — it's locked once the pool exists, and changing it later means recreating the pool.</li>
+                        <li>Define one endpoint per routing scope your Agent uses (e.g., one per region, or one per task class). Keeps the Agent code free of filter strings.</li>
+                        <li>If two resources keep stealing each other's queries, run <strong>Scan</strong> — odds are they share a near-duplicate descriptor.</li>
+                        <li>For Sub-Agents, put a one-paragraph capability summary in <code>content</code> and the user-facing trigger phrases in <code>descriptors</code>.</li>
+                        <li>Keep a <strong>regression eval set</strong> (a stable list of test queries) so you can measure quality drift as you add resources. Save snapshots and use compare mode.</li>
+                        <li>Watch the <strong>Production</strong> tab regularly. Low-confidence queries are early warnings — Replay each one in Recall, and if it's a real intent that's missing coverage, add it as a test query / descriptor on the matching resource.</li>
+                        <li>The <strong>Recall</strong> page is great for answering "why did my Agent route to the wrong tool?" — paste the user query and replay the routing.</li>
+                    </ul>
+                </div>
+                <div lang="zh">
+                    <h2>24. 使用建议</h2>
+                    <ul class="help-tips">
+                        <li>把每个 <em>Tool</em> 当作一个小产品：5–10 条精选 descriptor 通常比 50 条嘈杂的更好。提升 candidate 之前先跑一遍 Eval。</li>
+                        <li>用 <strong>tag</strong> 按领域组织资源（<code>travel</code>、<code>finance</code>、<code>internal-tools</code>）；用 <strong>自定义字段</strong>承载召回时需要过滤的结构化元数据（<code>region</code>、<code>priority</code>、<code>recall_type</code>）。</li>
+                        <li>自定义字段 schema 在<em>创建 Pool 前</em>就要规划好 —— 一旦 Pool 存在就锁定了，后续要改只能重建 Pool。</li>
+                        <li>Agent 用到的每种路由作用域都建议建一个 endpoint（按地区、按任务类别等），让 Agent 代码里不带过滤字符串。</li>
+                        <li>如果两个资源总是抢彼此的 query，跑一下 <strong>Scan</strong> —— 大概率是它们共用了一条几乎相同的 descriptor。</li>
+                        <li>对于 Sub-Agent，把能力摘要放到 <code>content</code>，把用户面向的触发短语放到 <code>descriptors</code>。</li>
+                        <li>维护一份<strong>回归评估集</strong>（一组稳定的 test query），这样在不断扩充资源时可以监控质量漂移。保存评估快照，用对比模式追踪。</li>
+                        <li>定期看 <strong>Production</strong> tab。低置信度 query 是早期信号 —— 在 Recall 页面 Replay 一下，如果是真实意图但没覆盖到，把它加到对应资源的 test query / descriptor。</li>
+                        <li><strong>Recall</strong> 页面非常适合排查"为什么我的 Agent 路由到了错误的 Tool？"—— 把用户 query 粘进去，重放路由过程。</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="/js/common.js?v=33"></script>
+    <script src="/js/i18n.js?v=35"></script>
+</body>
+</html>

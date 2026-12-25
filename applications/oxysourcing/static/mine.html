@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OxySourcing - Mine</title>
+    <link rel="stylesheet" href="/css/style.css?v=59">
+    <script src="/js/jquery.min.js"></script>
+</head>
+<body class="allow-scroll">
+<script>
+// Apply sidebar collapsed state synchronously before first paint to
+// prevent the expand→collapse transition flash on every page load.
+try { if (localStorage.getItem('oxysourcing_sidebar_collapsed') === '1') document.body.setAttribute('data-sidebar', 'collapsed'); }
+catch(e) {}
+</script>
+    <aside class="app-sidebar" id="app-sidebar">
+        <div class="app-sidebar-head">
+            <a href="/" class="app-sidebar-logo">OxySourcing</a>
+            <button type="button" class="app-sidebar-collapse" id="app-sidebar-collapse" title="Collapse sidebar" data-i18n-title="nav.collapse" aria-label="Collapse sidebar" data-i18n-aria-label="nav.collapse"><span class="app-sidebar-collapse-icon">«</span></button>
+        </div>
+        <nav class="app-sidebar-nav">
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_main">Workflow</div>
+                <a href="/" data-page="/" ><span class="app-sidebar-icon">📈</span><span class="app-sidebar-label" data-i18n="nav.insights">Insights</span></a>
+                <a href="/resources.html" data-page="/resources.html" ><span class="app-sidebar-icon">📦</span><span class="app-sidebar-label" data-i18n="nav.resources">Resources</span></a>
+                <a href="/recall.html" data-page="/recall.html" ><span class="app-sidebar-icon">🔍</span><span class="app-sidebar-label" data-i18n="nav.recall">Recall</span></a>
+                <a href="/eval.html" data-page="/eval.html" ><span class="app-sidebar-icon">📊</span><span class="app-sidebar-label" data-i18n="nav.eval">Eval</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_admin">Admin</div>
+                <a href="/pools.html" data-page="/pools.html" ><span class="app-sidebar-icon">🗂</span><span class="app-sidebar-label" data-i18n="nav.pools">Pools</span></a>
+                <a href="/promote.html" data-page="/promote.html" ><span class="app-sidebar-icon">🚀</span><span class="app-sidebar-label" data-i18n="nav.promote">Promote</span></a>
+                <a href="/approvals.html" data-page="/approvals.html" ><span class="app-sidebar-icon">✅</span><span class="app-sidebar-label" data-i18n="nav.approvals">Approvals</span></a>
+                <a href="/storage.html" data-page="/storage.html" ><span class="app-sidebar-icon">💾</span><span class="app-sidebar-label" data-i18n="nav.storage">Storage</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_quality">Data quality</div>
+                <a href="/scan.html" data-page="/scan.html" ><span class="app-sidebar-icon">🩺</span><span class="app-sidebar-label" data-i18n="nav.scan">Scan</span></a>
+                <a href="/mine.html" data-page="/mine.html" ><span class="app-sidebar-icon">⛏</span><span class="app-sidebar-label" data-i18n="nav.mine">Mine</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_ops">Ops</div>
+                <a href="/prompts.html" data-page="/prompts.html" ><span class="app-sidebar-icon">💬</span><span class="app-sidebar-label" data-i18n="nav.prompts">Prompts</span></a>
+                <a href="/usage.html" data-page="/usage.html" ><span class="app-sidebar-icon">📉</span><span class="app-sidebar-label" data-i18n="nav.usage">Usage</span></a>
+                <a href="/audit.html" data-page="/audit.html" ><span class="app-sidebar-icon">📜</span><span class="app-sidebar-label" data-i18n="nav.audit">Audit</span></a>
+            </div>
+            <div class="app-sidebar-nav-divider"></div>
+            <a href="/help.html" data-page="/help.html" ><span class="app-sidebar-icon">❓</span><span class="app-sidebar-label" data-i18n="nav.help">Help</span></a>
+        </nav>
+        <div class="app-sidebar-pool">
+            <select id="pool-selector" class="pool-selector"></select>
+        </div>
+        <div class="app-sidebar-account">
+            <!-- user chip injected by injectUserChip() (common.js) -->
+            <!-- lang switch injected by injectSwitcher() (i18n.js) -->
+        </div>
+    </aside>
+    <button type="button" class="app-mobile-hamburger" id="app-mobile-hamburger" aria-label="Open menu" data-i18n-aria-label="nav.menu_open"><span></span><span></span><span></span></button>
+
+    <div class="page">
+        <div class="page-header">
+            <h2 data-i18n="page.mine.title">Query Mining</h2>
+            <span class="page-subtitle" data-i18n="mine.subtitle">Mine production traffic into ground-truth test_queries — human-approved, never auto-applied to descriptors.</span>
+        </div>
+
+        <!-- Run config -->
+        <div class="mine-run-card">
+            <div class="mine-run-row">
+                <div class="form-group" style="flex:1;min-width:120px;">
+                    <label><span data-i18n="mine.window_days">Window</span> <span class="form-kq-hint" data-i18n="mine.window_unit_days">days</span></label>
+                    <input type="number" id="mine-window-days" min="1" max="90" value="7">
+                </div>
+                <div class="form-group" style="flex:1;min-width:120px;">
+                    <label data-i18n="mine.max_rows">Max raw rows</label>
+                    <input type="number" id="mine-limit" min="100" max="10000" step="500" value="5000">
+                </div>
+                <div class="form-group" style="flex:1;min-width:140px;" title="Higher = stricter clustering (only near-duplicates merge). Lower = looser (more paraphrases collapse together).">
+                    <label data-i18n="mine.cluster_threshold">Cluster threshold</label>
+                    <input type="number" id="mine-cluster-threshold" min="0.5" max="0.99" step="0.01" value="0.92">
+                </div>
+                <div class="form-group" style="flex:1.5;min-width:160px;">
+                    <label class="opt-checkbox-row" title="Strip phone / email / id / token-like substrings"><input type="checkbox" id="mine-redact" checked> <span data-i18n="mine.redact_pii">Redact PII</span></label>
+                    <label class="opt-checkbox-row" title="Use LLM to triage non-confident clusters into the right resource (or flag as a new-intent gap). Costs more but turns gray-area into actionable labels."><input type="checkbox" id="mine-use-llm"> <span><span data-i18n="mine.use_llm">✨ Use LLM triage</span> <span class="form-kq-hint" data-i18n="mine.use_llm_m2">(M2)</span></span></label>
+                </div>
+                <div style="display:flex;gap:8px;align-items:flex-end;flex:0 0 auto;">
+                    <button class="btn" id="btn-mine-drift" title="Compare production query distribution to current test_queries — is your eval set still representative?" data-i18n="mine.check_drift">📊 Check drift</button>
+                    <button class="btn btn-ai" id="btn-mine-run" title="Scan recall history and queue new candidates" data-i18n="mine.run">▷ Run mining</button>
+                </div>
+            </div>
+            <div id="mine-run-status" class="mine-run-status" style="display:none;"></div>
+        </div>
+
+        <!-- Drift report card -->
+        <div class="mine-drift-card" id="mine-drift-card" style="display:none;"></div>
+
+        <!-- Coverage gap banner (only shown when LLM flagged new intents) -->
+        <div id="mine-gap-banner" class="mine-gap-banner" style="display:none;"></div>
+
+        <!-- Tabs -->
+        <div class="mine-tabs" id="mine-tabs">
+            <button class="btn mine-tab active" data-status="pending" data-i18n="mine.tab_pending">Pending <span class="mine-tab-count" id="cnt-pending">0</span></button>
+            <button class="btn mine-tab" data-status="applied" data-i18n="mine.tab_applied">Applied <span class="mine-tab-count" id="cnt-applied">0</span></button>
+            <button class="btn mine-tab" data-status="rejected" data-i18n="mine.tab_rejected">Rejected <span class="mine-tab-count" id="cnt-rejected">0</span></button>
+            <button class="btn mine-tab" data-status="stale" data-i18n="mine.tab_stale">Stale <span class="mine-tab-count" id="cnt-stale">0</span></button>
+            <span class="opt-panel-spacer"></span>
+            <span class="mine-bulk-actions" id="mine-bulk-actions" style="display:none;">
+                <button class="btn btn-sm btn-primary" id="btn-mine-approve-confident" title="Approve every 'confident' candidate using its suggested resource" data-i18n="mine.approve_confident">✓ Approve all confident</button>
+            </span>
+            <button class="btn btn-sm" id="btn-mine-refresh" title="Reload">↻</button>
+        </div>
+
+        <!-- Triage filter chips -->
+        <div class="mine-triage-filter" id="mine-triage-filter">
+            <button class="btn btn-sm mine-triage-chip active" data-triage="" data-i18n="mine.tab_all">All</button>
+            <button class="btn btn-sm mine-triage-chip mine-triage-chip-confident" data-triage="confident"><span data-i18n="mine.triage_confident_emoji">🟢 Confident</span> <span class="mine-triage-count" id="tc-confident">0</span></button>
+            <button class="btn btn-sm mine-triage-chip mine-triage-chip-uncertain" data-triage="uncertain"><span data-i18n="mine.triage_uncertain_emoji">🟡 Uncertain</span> <span class="mine-triage-count" id="tc-uncertain">0</span></button>
+            <button class="btn btn-sm mine-triage-chip mine-triage-chip-ambiguous" data-triage="ambiguous"><span data-i18n="mine.triage_ambiguous_emoji">🟠 Ambiguous</span> <span class="mine-triage-count" id="tc-ambiguous">0</span></button>
+            <button class="btn btn-sm mine-triage-chip mine-triage-chip-uncovered" data-triage="uncovered"><span data-i18n="mine.triage_uncovered_emoji">🔴 Uncovered</span> <span class="mine-triage-count" id="tc-uncovered">0</span></button>
+            <button class="btn btn-sm mine-triage-chip mine-triage-chip-newintent" data-triage="new_intent"><span data-i18n="mine.triage_new_intent_emoji">✨ New intent</span> <span class="mine-triage-count" id="tc-new_intent">0</span></button>
+        </div>
+
+        <!-- Candidates -->
+        <div class="mine-list" id="mine-list">
+            <div class="empty-state" data-i18n="generic.loading">Loading…</div>
+        </div>
+    </div>
+
+    <script src="/js/common.js?v=33"></script>
+    <script src="/js/mine.js?v=4"></script>
+    <script src="/js/i18n.js?v=35"></script>
+</body>
+</html>

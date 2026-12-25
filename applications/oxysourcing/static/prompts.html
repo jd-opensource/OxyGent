@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OxySourcing - Prompts</title>
+    <link rel="stylesheet" href="/css/style.css?v=59">
+    <script src="/js/jquery.min.js"></script>
+</head>
+<body class="allow-scroll">
+<script>
+// Apply sidebar collapsed state synchronously before first paint to
+// prevent the expand→collapse transition flash on every page load.
+try { if (localStorage.getItem('oxysourcing_sidebar_collapsed') === '1') document.body.setAttribute('data-sidebar', 'collapsed'); }
+catch(e) {}
+</script>
+    <aside class="app-sidebar" id="app-sidebar">
+        <div class="app-sidebar-head">
+            <a href="/" class="app-sidebar-logo">OxySourcing</a>
+            <button type="button" class="app-sidebar-collapse" id="app-sidebar-collapse" title="Collapse sidebar" data-i18n-title="nav.collapse" aria-label="Collapse sidebar" data-i18n-aria-label="nav.collapse"><span class="app-sidebar-collapse-icon">«</span></button>
+        </div>
+        <nav class="app-sidebar-nav">
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_main">Workflow</div>
+                <a href="/" data-page="/" ><span class="app-sidebar-icon">📈</span><span class="app-sidebar-label" data-i18n="nav.insights">Insights</span></a>
+                <a href="/resources.html" data-page="/resources.html" ><span class="app-sidebar-icon">📦</span><span class="app-sidebar-label" data-i18n="nav.resources">Resources</span></a>
+                <a href="/recall.html" data-page="/recall.html" ><span class="app-sidebar-icon">🔍</span><span class="app-sidebar-label" data-i18n="nav.recall">Recall</span></a>
+                <a href="/eval.html" data-page="/eval.html" ><span class="app-sidebar-icon">📊</span><span class="app-sidebar-label" data-i18n="nav.eval">Eval</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_admin">Admin</div>
+                <a href="/pools.html" data-page="/pools.html" ><span class="app-sidebar-icon">🗂</span><span class="app-sidebar-label" data-i18n="nav.pools">Pools</span></a>
+                <a href="/promote.html" data-page="/promote.html" ><span class="app-sidebar-icon">🚀</span><span class="app-sidebar-label" data-i18n="nav.promote">Promote</span></a>
+                <a href="/approvals.html" data-page="/approvals.html" ><span class="app-sidebar-icon">✅</span><span class="app-sidebar-label" data-i18n="nav.approvals">Approvals</span></a>
+                <a href="/storage.html" data-page="/storage.html" ><span class="app-sidebar-icon">💾</span><span class="app-sidebar-label" data-i18n="nav.storage">Storage</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_quality">Data quality</div>
+                <a href="/scan.html" data-page="/scan.html" ><span class="app-sidebar-icon">🩺</span><span class="app-sidebar-label" data-i18n="nav.scan">Scan</span></a>
+                <a href="/mine.html" data-page="/mine.html" ><span class="app-sidebar-icon">⛏</span><span class="app-sidebar-label" data-i18n="nav.mine">Mine</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_ops">Ops</div>
+                <a href="/prompts.html" data-page="/prompts.html" ><span class="app-sidebar-icon">💬</span><span class="app-sidebar-label" data-i18n="nav.prompts">Prompts</span></a>
+                <a href="/usage.html" data-page="/usage.html" ><span class="app-sidebar-icon">📉</span><span class="app-sidebar-label" data-i18n="nav.usage">Usage</span></a>
+                <a href="/audit.html" data-page="/audit.html" ><span class="app-sidebar-icon">📜</span><span class="app-sidebar-label" data-i18n="nav.audit">Audit</span></a>
+            </div>
+            <div class="app-sidebar-nav-divider"></div>
+            <a href="/help.html" data-page="/help.html" ><span class="app-sidebar-icon">❓</span><span class="app-sidebar-label" data-i18n="nav.help">Help</span></a>
+        </nav>
+        <div class="app-sidebar-pool">
+            <select id="pool-selector" class="pool-selector"></select>
+        </div>
+        <div class="app-sidebar-account">
+            <!-- user chip injected by injectUserChip() (common.js) -->
+            <!-- lang switch injected by injectSwitcher() (i18n.js) -->
+        </div>
+    </aside>
+    <button type="button" class="app-mobile-hamburger" id="app-mobile-hamburger" aria-label="Open menu" data-i18n-aria-label="nav.menu_open"><span></span><span></span><span></span></button>
+
+    <div class="page">
+        <div class="page-header">
+            <h2 data-i18n="page.prompts.title">Prompt Management</h2>
+            <a class="btn btn-sm" href="/usage.html" title="View token usage / cost dashboard"><span data-i18n="prompts.view_usage">📊 View usage</span></a>
+        </div>
+
+        <div class="prompt-layout">
+            <div class="prompt-sidebar">
+                <div class="prompt-sidebar-header">
+                    <span data-i18n="prompts.all_prompts">All Prompts</span>
+                </div>
+                <div class="prompt-list" id="prompt-list"></div>
+                <div class="prompt-sidebar-divider"></div>
+                <div class="prompt-sidebar-header">
+                    <span data-i18n="prompts.version_history">Version History</span>
+                    <span class="prompt-sidebar-sub" id="prompt-current-version-label">v—</span>
+                </div>
+                <div class="prompt-versions-list" id="prompt-versions"></div>
+            </div>
+            <div class="prompt-editor" id="prompt-editor">
+                <div class="prompt-editor-header">
+                    <div>
+                        <span class="prompt-editor-name" id="prompt-name"></span>
+                        <span class="prompt-editor-desc" id="prompt-desc"></span>
+                    </div>
+                    <div class="prompt-editor-version">
+                        v<span id="prompt-version"></span>
+                    </div>
+                </div>
+
+                <div class="prompt-params-hint" id="prompt-params"></div>
+
+                <div class="form-group">
+                    <label data-i18n="prompts.system_prompt">System Prompt</label>
+                    <textarea id="prompt-system" rows="2" class="prompt-textarea-sm"></textarea>
+                </div>
+
+                <div class="form-group prompt-user-group">
+                    <label data-i18n="prompts.user_prompt">User Prompt</label>
+                    <textarea id="prompt-user" class="prompt-textarea-lg"></textarea>
+                </div>
+
+                <div class="prompt-save-row">
+                    <div class="form-group prompt-temp-group">
+                        <label><span data-i18n="prompts.temperature">Temperature</span>: <span id="temp-value">0.8</span></label>
+                        <input type="range" id="prompt-temp" min="0" max="2" step="0.05" value="0.8">
+                    </div>
+                    <div class="form-group prompt-note-group">
+                        <label data-i18n="prompts.version_note">Version Note (optional)</label>
+                        <input type="text" id="prompt-note" placeholder="Describe this change..." data-i18n-placeholder="prompts.ph_note">
+                    </div>
+                    <button class="btn btn-sm btn-ai" id="btn-replay-prompt" title="Re-run the current edit against the last N persisted calls — see if outputs change before you commit."><span data-i18n="prompts.replay">✨ Replay</span></button>
+                    <button class="btn btn-sm btn-primary" id="btn-save-prompt" data-i18n="btn.save">Save</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Replay modal -->
+        <div class="modal" id="replay-modal">
+            <div class="modal-content modal-wide modal-replay">
+                <div class="modal-header">
+                    <h3 data-i18n="prompts.replay_modal_title">✨ Prompt Replay — old vs new</h3>
+                    <button class="modal-close" id="replay-close">&times;</button>
+                </div>
+                <div class="replay-controls">
+                    <label class="replay-control">
+                        <span data-i18n="prompts.replay_sample_size">Sample size</span>
+                        <input type="number" id="replay-sample-size" min="1" max="20" value="5">
+                    </label>
+                    <label class="replay-control">
+                        <span data-i18n="prompts.replay_since_days">Window (days)</span>
+                        <input type="number" id="replay-since-days" min="1" max="365" value="30">
+                    </label>
+                    <button class="btn btn-ai" id="replay-run" data-i18n="prompts.replay_run">✨ Run replay</button>
+                    <span class="form-kq-hint" id="replay-status" data-i18n="prompts.replay_hint">Re-runs the last N persisted calls of this prompt with your current draft. Live data is untouched.</span>
+                </div>
+                <div class="replay-results" id="replay-results"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/common.js?v=33"></script>
+    <script src="/js/prompts.js?v=8"></script>
+    <script src="/js/i18n.js?v=35"></script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OxySourcing - LLM Usage</title>
+    <link rel="stylesheet" href="/css/style.css?v=59">
+    <script src="/js/jquery.min.js"></script>
+    <script src="/js/echarts.min.js"></script>
+</head>
+<body class="allow-scroll">
+<script>
+// Apply sidebar collapsed state synchronously before first paint to
+// prevent the expand→collapse transition flash on every page load.
+try { if (localStorage.getItem('oxysourcing_sidebar_collapsed') === '1') document.body.setAttribute('data-sidebar', 'collapsed'); }
+catch(e) {}
+</script>
+    <aside class="app-sidebar" id="app-sidebar">
+        <div class="app-sidebar-head">
+            <a href="/" class="app-sidebar-logo">OxySourcing</a>
+            <button type="button" class="app-sidebar-collapse" id="app-sidebar-collapse" title="Collapse sidebar" data-i18n-title="nav.collapse" aria-label="Collapse sidebar" data-i18n-aria-label="nav.collapse"><span class="app-sidebar-collapse-icon">«</span></button>
+        </div>
+        <nav class="app-sidebar-nav">
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_main">Workflow</div>
+                <a href="/" data-page="/" ><span class="app-sidebar-icon">📈</span><span class="app-sidebar-label" data-i18n="nav.insights">Insights</span></a>
+                <a href="/resources.html" data-page="/resources.html" ><span class="app-sidebar-icon">📦</span><span class="app-sidebar-label" data-i18n="nav.resources">Resources</span></a>
+                <a href="/recall.html" data-page="/recall.html" ><span class="app-sidebar-icon">🔍</span><span class="app-sidebar-label" data-i18n="nav.recall">Recall</span></a>
+                <a href="/eval.html" data-page="/eval.html" ><span class="app-sidebar-icon">📊</span><span class="app-sidebar-label" data-i18n="nav.eval">Eval</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_admin">Admin</div>
+                <a href="/pools.html" data-page="/pools.html" ><span class="app-sidebar-icon">🗂</span><span class="app-sidebar-label" data-i18n="nav.pools">Pools</span></a>
+                <a href="/promote.html" data-page="/promote.html" ><span class="app-sidebar-icon">🚀</span><span class="app-sidebar-label" data-i18n="nav.promote">Promote</span></a>
+                <a href="/approvals.html" data-page="/approvals.html" ><span class="app-sidebar-icon">✅</span><span class="app-sidebar-label" data-i18n="nav.approvals">Approvals</span></a>
+                <a href="/storage.html" data-page="/storage.html" ><span class="app-sidebar-icon">💾</span><span class="app-sidebar-label" data-i18n="nav.storage">Storage</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_quality">Data quality</div>
+                <a href="/scan.html" data-page="/scan.html" ><span class="app-sidebar-icon">🩺</span><span class="app-sidebar-label" data-i18n="nav.scan">Scan</span></a>
+                <a href="/mine.html" data-page="/mine.html" ><span class="app-sidebar-icon">⛏</span><span class="app-sidebar-label" data-i18n="nav.mine">Mine</span></a>
+            </div>
+            <div class="app-sidebar-group">
+                <div class="app-sidebar-group-label" data-i18n="nav.section_ops">Ops</div>
+                <a href="/prompts.html" data-page="/prompts.html" ><span class="app-sidebar-icon">💬</span><span class="app-sidebar-label" data-i18n="nav.prompts">Prompts</span></a>
+                <a href="/usage.html" data-page="/usage.html" ><span class="app-sidebar-icon">📉</span><span class="app-sidebar-label" data-i18n="nav.usage">Usage</span></a>
+                <a href="/audit.html" data-page="/audit.html" ><span class="app-sidebar-icon">📜</span><span class="app-sidebar-label" data-i18n="nav.audit">Audit</span></a>
+            </div>
+            <div class="app-sidebar-nav-divider"></div>
+            <a href="/help.html" data-page="/help.html" ><span class="app-sidebar-icon">❓</span><span class="app-sidebar-label" data-i18n="nav.help">Help</span></a>
+        </nav>
+        <div class="app-sidebar-pool">
+            <select id="pool-selector" class="pool-selector"></select>
+        </div>
+        <div class="app-sidebar-account">
+            <!-- user chip injected by injectUserChip() (common.js) -->
+            <!-- lang switch injected by injectSwitcher() (i18n.js) -->
+        </div>
+    </aside>
+    <button type="button" class="app-mobile-hamburger" id="app-mobile-hamburger" aria-label="Open menu" data-i18n-aria-label="nav.menu_open"><span></span><span></span><span></span></button>
+
+    <div class="page">
+        <div class="page-header">
+            <h2 data-i18n="page.usage.title">LLM Usage</h2>
+            <div class="prompt-page-actions">
+                <select id="prompt-usage-window" title="Time window for usage stats">
+                    <option value="1" data-i18n="prompts.window_1d">Last 24h</option>
+                    <option value="7" selected data-i18n="prompts.window_7d">Last 7 days</option>
+                    <option value="30" data-i18n="prompts.window_30d">Last 30 days</option>
+                </select>
+                <button class="btn btn-sm" id="prompt-usage-refresh" title="Reload usage data">↻</button>
+            </div>
+        </div>
+
+        <p class="usage-page-subtitle" data-i18n="usage.subtitle">Token spend and call counts across every L1–L4 LLM feature. Calls are bucketed by the prompt template they invoked, so you can see which feature is driving cost.</p>
+
+        <div class="prompt-usage-panel" id="prompt-usage-panel">
+            <div class="prompt-usage-cards">
+                <div class="prompt-usage-card">
+                    <div class="prompt-usage-card-label" data-i18n="prompts.usage_total_calls">Total calls</div>
+                    <div class="prompt-usage-card-value" id="usage-total-calls">—</div>
+                </div>
+                <div class="prompt-usage-card">
+                    <div class="prompt-usage-card-label" data-i18n="prompts.usage_total_tokens">Total tokens</div>
+                    <div class="prompt-usage-card-value" id="usage-total-tokens">—</div>
+                    <div class="prompt-usage-card-sub" id="usage-tokens-split">—</div>
+                </div>
+                <div class="prompt-usage-card">
+                    <div class="prompt-usage-card-label" data-i18n="prompts.usage_total_cost">Total cost</div>
+                    <div class="prompt-usage-card-value" id="usage-total-cost">—</div>
+                    <div class="prompt-usage-card-sub" data-i18n="prompts.usage_cost_hint">Set llm.cost_per_1k_input / cost_per_1k_output in config.json to surface real $.</div>
+                </div>
+                <div class="prompt-usage-card">
+                    <div class="prompt-usage-card-label" data-i18n="prompts.usage_avg_latency">Avg latency</div>
+                    <div class="prompt-usage-card-value" id="usage-avg-latency">—</div>
+                </div>
+            </div>
+            <div class="prompt-usage-chart-wrap">
+                <div class="prompt-usage-chart-title" data-i18n="prompts.usage_chart_title">Daily token usage</div>
+                <div id="prompt-usage-chart" class="prompt-usage-chart"></div>
+            </div>
+            <div class="prompt-usage-table-wrap">
+                <table class="prompt-usage-table" id="prompt-usage-table">
+                    <thead>
+                        <tr>
+                            <th data-i18n="prompts.usage_col_prompt">Prompt</th>
+                            <th data-i18n="prompts.usage_col_calls">Calls</th>
+                            <th data-i18n="prompts.usage_col_in">In tokens</th>
+                            <th data-i18n="prompts.usage_col_out">Out tokens</th>
+                            <th data-i18n="prompts.usage_col_cost">Cost</th>
+                            <th data-i18n="prompts.usage_col_latency">Avg latency</th>
+                        </tr>
+                    </thead>
+                    <tbody id="prompt-usage-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/common.js?v=33"></script>
+    <script src="/js/usage.js?v=1"></script>
+    <script src="/js/i18n.js?v=35"></script>
+</body>
+</html>
